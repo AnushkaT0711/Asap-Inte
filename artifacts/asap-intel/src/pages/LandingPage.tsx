@@ -24,93 +24,41 @@ export default function LandingPage() {
       
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="bg-[#07203F] w-full min-h-[88vh] flex items-center pt-8 pb-16">
-          <div className="max-w-[1160px] mx-auto px-6 md:px-12 w-full grid grid-cols-1 md:grid-cols-2 gap-12">
+        <section className="bg-[#07203F] w-full min-h-[88vh] flex items-center py-16">
+          <div className="max-w-[680px] mx-auto px-6 md:px-12 w-full text-center">
             
-            <div className="pt-8 md:pt-[100px]">
-              <span className="inline-block bg-white/12 text-white rounded-full text-[12px] px-4 py-[5px]">
-                India FDI Compliance Intelligence
-              </span>
-              
-              <h1 className="text-white mt-[18px]">
-                Refine Your FDI Radar<br/>
-                <span className="text-[#D9AA90]">in 5 Minutes.</span>
-              </h1>
-              
-              <p className="mt-5 text-white/70 text-[17px] max-w-[490px] leading-[1.65]">
-                India's first AI compliance platform for foreign investors, startups raising capital, and MNCs entering the Indian market. Powered by live DPIIT, RBI, SEBI, and CCI regulatory intelligence.
-              </p>
-              
-              <div className="mt-11 flex flex-wrap gap-[14px]">
-                <button 
-                  onClick={handleStartAssessment}
-                  className="bg-[#A65E46] hover:bg-[#8B4F3B] text-white px-8 py-4 rounded-lg text-[16px] font-medium transition-colors"
-                  data-testid="hero-start-assessment"
-                >
-                  Start Your Assessment &rarr;
-                </button>
-                <button 
-                  className="bg-transparent border border-white text-white px-8 py-4 rounded-lg text-[16px] font-medium hover:bg-white/10 transition-colors"
-                  data-testid="hero-view-sample"
-                >
-                  View Sample Report
-                </button>
-              </div>
-              
-              <p className="mt-[22px] text-white/45 text-[12px]">
-                Powered by: DPIIT FDI Policy 2020 &middot; RBI Master Directions &middot; 15+ Press Notes &middot; CCI Regulations 2024
-              </p>
-            </div>
-
-            <div className="flex items-center justify-center md:pt-20">
-              <motion.div 
-                animate={{ y: [0, -10, 0] }}
-                transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-                className="bg-white rounded-2xl p-7 shadow-[0_24px_64px_rgba(0,0,0,0.35)] w-full max-w-[360px]"
+            <span className="inline-block bg-white/12 text-white rounded-full text-[12px] px-4 py-[5px]">
+              India FDI Compliance Intelligence
+            </span>
+            
+            <h1 className="text-white mt-[18px]">
+              Refine Your FDI Radar<br/>
+              <span className="text-[#D9AA90]">in 5 Minutes.</span>
+            </h1>
+            
+            <p className="mt-5 text-white/70 text-[17px] max-w-[560px] mx-auto leading-[1.65]">
+              India's first AI compliance platform for foreign investors, startups raising capital, and MNCs entering the Indian market. Powered by live DPIIT, RBI, SEBI, and CCI regulatory intelligence.
+            </p>
+            
+            <div className="mt-11 flex flex-wrap gap-[14px] justify-center">
+              <button 
+                onClick={handleStartAssessment}
+                className="bg-[#A65E46] hover:bg-[#8B4F3B] text-white px-8 py-4 rounded-lg text-[16px] font-medium transition-colors"
+                data-testid="hero-start-assessment"
               >
-                <div className="flex justify-between items-center mb-3">
-                  <span className="text-[10px] uppercase text-[#7A6E66] font-medium tracking-wider">ASAP INTEL</span>
-                  <span className="text-[10px] text-[#A65E46] font-medium tracking-wider">ASAP-2026-0847</span>
-                </div>
-                
-                <div className="bg-[#EBDED4] rounded-md px-2.5 py-1 text-[12px] text-[#3D3630] font-medium inline-block mb-4">
-                  🇸🇬 Singapore PE Fund &rarr; Fintech &middot; 40% CCPS
-                </div>
-                
-                <div className="h-px bg-[#E8E0D8] w-full mb-4"></div>
-                
-                <div className="mb-4">
-                  <span className="text-[10px] uppercase text-[#7A6E66] tracking-wider font-medium block">COMPLEXITY SCORE</span>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="text-[26px] font-bold text-[#D97706]">HIGH</span>
-                    <AlertTriangle size={20} className="text-[#D97706]" />
-                  </div>
-                </div>
-
-                <div className="space-y-2 mb-4">
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-[#10B981]"></div>
-                    <span className="text-[13px] text-[#3D3630]">Route: Automatic Route Eligible</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-[#F59E0B]"></div>
-                    <span className="text-[13px] text-[#3D3630]">FEMA Conditions: 3 Apply</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-[#EF4444]"></div>
-                    <span className="text-[13px] text-[#3D3630]">RBI NBFC Flag: Review Required</span>
-                  </div>
-                </div>
-
-                <div className="h-[56px] bg-[#F8F6F4] rounded-md relative overflow-hidden flex items-center justify-center border border-[#E8E0D8]/50">
-                  <div className="absolute inset-0 backdrop-blur-[4px] bg-white/40"></div>
-                  <div className="relative z-10 flex items-center gap-1.5">
-                    <Lock size={12} className="text-[#A65E46]" />
-                    <span className="text-[#A65E46] text-[11px] font-medium">Sign in to unlock full report</span>
-                  </div>
-                </div>
-              </motion.div>
+                Start Your Assessment &rarr;
+              </button>
+              <button 
+                className="bg-transparent border border-white text-white px-8 py-4 rounded-lg text-[16px] font-medium hover:bg-white/10 transition-colors"
+                data-testid="hero-view-sample"
+              >
+                View Sample Report
+              </button>
             </div>
+            
+            <p className="mt-[22px] text-white/45 text-[12px]">
+              Powered by: DPIIT FDI Policy 2020 &middot; RBI Master Directions &middot; 15+ Press Notes &middot; CCI Regulations 2024
+            </p>
             
           </div>
         </section>
