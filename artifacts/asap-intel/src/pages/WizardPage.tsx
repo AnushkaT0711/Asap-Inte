@@ -25,6 +25,151 @@ const COUNTRIES = [
 const LAND_BORDER_COUNTRIES = ["China", "Pakistan", "Bangladesh", "Nepal", "Bhutan", "Myanmar", "Afghanistan"];
 const ENHANCED_REVIEW_COUNTRIES = ["Taiwan", "Hong Kong", "Macao"];
 
+function OtherHQMultiSelect({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const containerRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  const filtered = COUNTRIES.filter(c => c.toLowerCase().includes(search.toLowerCase()));
+
+  useEffect(() => {
+    if (open && searchRef.current) searchRef.current.focus();
+  }, [open]);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const toggle = (country: string) => {
+    onChange(value.includes(country) ? value.filter(c => c !== country) : [...value, country]);
+  };
+
+  const label = value.length === 0
+    ? 'Which countries? (Select multiple)'
+    : value.length === 1
+      ? value[0]
+      : `${value[0]} +${value.length - 1} more`;
+
+  return (
+    <div ref={containerRef} style={{ position: 'relative', marginTop: '8px' }}>
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        style={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '0 12px',
+          height: '40px',
+          border: '1px solid #E8E0D8',
+          borderRadius: '8px',
+          backgroundColor: 'white',
+          textAlign: 'left',
+          fontSize: '14px',
+          color: value.length > 0 ? '#02000D' : '#7A6E66',
+          cursor: 'pointer',
+          outline: 'none',
+        }}
+      >
+        <span>{label}</span>
+        <ChevronDown size={16} color="#7A6E66" style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.15s', flexShrink: 0 }} />
+      </button>
+
+      {open && (
+        <div style={{
+          position: 'absolute',
+          top: 'calc(100% + 4px)',
+          left: 0,
+          right: 0,
+          zIndex: 50,
+          backgroundColor: 'white',
+          border: '1px solid #E8E0D8',
+          borderRadius: '8px',
+          boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
+        }}>
+          <div style={{ padding: '8px 8px 4px' }}>
+            <input
+              ref={searchRef}
+              type="text"
+              placeholder="Search countries..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '6px 10px',
+                border: '1px solid #E8E0D8',
+                borderRadius: '6px',
+                fontSize: '13px',
+                outline: 'none',
+                boxSizing: 'border-box',
+              }}
+            />
+          </div>
+          <div style={{ overflowY: 'auto', maxHeight: '240px' }}>
+            {filtered.length === 0 && (
+              <div style={{ padding: '10px 12px', fontSize: '13px', color: '#7A6E66' }}>No countries found</div>
+            )}
+            {filtered.map(c => {
+              const checked = value.includes(c);
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => toggle(c)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    width: '100%',
+                    textAlign: 'left',
+                    padding: '8px 12px',
+                    fontSize: '14px',
+                    color: '#02000D',
+                    backgroundColor: checked ? '#FDF8F5' : 'transparent',
+                    border: 'none',
+                    cursor: 'pointer',
+                    transition: 'background-color 0.1s',
+                  }}
+                  onMouseEnter={e => { if (!checked) (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#F8F6F4'; }}
+                  onMouseLeave={e => { if (!checked) (e.currentTarget as HTMLButtonElement).style.backgroundColor = 'transparent'; }}
+                >
+                  <span style={{
+                    width: '16px',
+                    height: '16px',
+                    border: checked ? '2px solid #A65E46' : '2px solid #C8BFBA',
+                    borderRadius: '4px',
+                    backgroundColor: checked ? '#A65E46' : 'white',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    transition: 'all 0.1s',
+                  }}>
+                    {checked && (
+                      <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+                        <path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    )}
+                  </span>
+                  {c}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function CountryDropdown({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -268,16 +413,10 @@ export default function WizardPage() {
                   
                   {wizardData.hasOtherHQ && (
                     <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}>
-                      <Select>
-                        <SelectTrigger className="w-full mt-2">
-                          <SelectValue placeholder="Which countries? (Select multiple)" />
-                        </SelectTrigger>
-                        <SelectContent>
-                           <SelectGroup>
-                            {COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                          </SelectGroup>
-                        </SelectContent>
-                      </Select>
+                      <OtherHQMultiSelect
+                        value={wizardData.otherCountries}
+                        onChange={(v) => setWizardData(prev => ({...prev, otherCountries: v}))}
+                      />
                     </motion.div>
                   )}
                 </div>
