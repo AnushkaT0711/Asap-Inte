@@ -1,0 +1,263 @@
+Build a complete React web application called "Asap Intel" — an AI-powered Foreign Direct Investment compliance intelligence platform for India. This is the complete, definitive build specification. Build everything from scratch based on this single document.
+________________________________________
+PROJECT OVERVIEW
+Asap Intel takes a foreign investor's deal parameters as input and generates a structured FDI compliance assessment report, replacing a 4-to-8-week law firm engagement with a 5-minute AI analysis. The app follows a linear conversion funnel ending in a full compliance report with an optional connection to verified legal professionals.
+________________________________________
+TECH STACK
+•	React 18 with TypeScript
+•	React Router v6 for all routing
+•	Tailwind CSS for styling
+•	shadcn/ui components (Card, Badge, Button, Input, Select, Textarea, Dialog, Progress, Checkbox, Separator, Tabs, Tooltip, Avatar, Accordion)
+•	Framer Motion for all animations
+•	Lucide React for icons
+•	Recharts for any data visualization
+•	All data is hardcoded mock data — zero real API calls
+________________________________________
+DESIGN SYSTEM — APPLY GLOBALLY
+Colors:
+  --color-black:       #02000D   (primary text, headings)
+  --color-navy:        #07203F   (navbar, hero bg, primary brand)
+  --color-cream:       #EBDED4   (page section backgrounds, alternating)
+  --color-salmon:      #D9AA90   (dividers, decorative, hover tints)
+  --color-terracotta:  #A65E46   (CTA buttons, accent, logo mark)
+  --color-white:       #FFFFFF   (card backgrounds, content areas)
+  --color-border:      #E8E0D8   (all borders)
+  --color-text-muted:  #7A6E66   (secondary text, labels)
+  --color-text-body:   #3D3630   (body paragraphs)
+
+  Semantic (do not change):
+  --color-success:     #10B981   (Green — compliant)
+  --color-warning:     #F59E0B   (Amber — conditional)
+  --color-danger:      #EF4444   (Red — prohibited / blocked)
+  --color-info:        #3B82F6   (Blue — informational)
+
+Typography:
+  Font: Inter (import from Google Fonts)
+  H1: 52px / weight 700 / color #02000D
+  H2: 32px / weight 600 / color #02000D
+  H3: 20px / weight 500 / color #02000D
+  Body: 16px / weight 400 / color #3D3630 / line-height 1.65
+  Label: 13px / weight 500 / color #7A6E66
+  Caption: 12px / weight 400 / color #7A6E66
+
+Spacing:
+  Card border-radius: 12px
+  Button border-radius: 8px
+  Input border-radius: 8px
+  Card shadow: 0 1px 3px rgba(0,0,0,0.08)
+  Card border: 1px solid #E8E0D8
+
+Buttons:
+  Primary: background #A65E46, white text, padding 14px 28px, border-radius 8px
+  Primary hover: background #8B4F3B
+  Ghost: transparent background, border 1px #E8E0D8, text #3D3630
+  Ghost-white: transparent background, border 1px white, text white (for dark backgrounds)
+
+Navbar:
+  Background: #07203F
+  All navbar text and icons: white
+________________________________________
+ROUTING STRUCTURE
+/                 → Landing Page
+/assess           → 3-Step Parameter Wizard (internal step state, not separate routes)
+/processing       → AI Processing Animation Screen
+/report-preview   → Gated Teaser Report
+/signup           → Sign Up (Dialog overlay on /report-preview)
+/pricing          → Pricing Selection
+/payment          → Payment Screen
+/report           → Full Unlocked Report
+/dashboard        → User Dashboard (logged-in state)
+Global state (React Context):
+•	wizardData: { originCountry, hasIndiaEntity, indiaEntityType, hasOtherHQ, otherCountries, investorType, instrument, ownershipPct, companyStage, sector, route, additionalContext, dealValue }
+•	auth: { isLoggedIn: boolean, userName: string, userEmail: string }
+•	selectedPlan: { plan: 'standard' | 'comprehensive', price: number }
+________________________________________
+DISCLAIMER POPUP
+This popup appears exactly ONCE — triggered when the user clicks any "Start Assessment" or "Start Your Assessment" button anywhere in the app. Store a boolean disclaimerAccepted in localStorage so it only shows once per browser session.
+Component: DisclaimerModal (Dialog using shadcn Dialog)
+Content:
+•	Title (H3, #07203F): "Important Notice Before You Proceed"
+•	Body text (font-size 14px, #3D3630, line-height 1.8):
+"This website has been designed only for the purposes of dissemination of information; information which is otherwise available on the internet, and various public platforms. The content of this website is for informational purposes only. No material/information provided on this website should be construed as legal advice. This website is not an attempt to advertise or solicit clients, and does not seek to create or invite any lawyer-client relationship."
+•	Checkbox row (margin-top 24px): Checkbox (shadcn Checkbox, accent color #A65E46) + label text: "I have read and understood the above. I agree that the information provided on this platform is for informational purposes only and does not constitute legal advice."
+•	Button (below checkbox, full width, disabled until checkbox is checked): "I Understand — Continue to Assessment" — background #A65E46, white text, disabled state: background #D9AA90
+•	The modal cannot be closed by clicking outside or pressing Escape. User MUST check the checkbox and click the button to proceed.
+________________________________________
+SCREEN 1: LANDING PAGE
+Route: /
+Navbar
+•	Background: #07203F, sticky top, height 64px
+•	Left: Shield icon (#A65E46, 22px) + "Asap Intel" wordmark (white, font-weight 600, font-size 18px)
+•	Center: Nav links in white — "How It Works" | "Pricing" — font-size 14px, opacity 0.85, hover opacity 1
+•	Right: "Sign In" ghost-white button + "Start Assessment →" primary button (#A65E46 background)
+Hero Section
+Background: #07203F (full width, min-height 88vh) Two-column layout (max-width 1160px, centered, padding 0 48px):
+LEFT COLUMN (55%, padding-top 100px):
+•	Eyebrow pill: "India FDI Compliance Intelligence" — background rgba(255,255,255,0.12), white text, border-radius 100px, font-size 12px, padding 5px 16px
+•	H1 (margin-top 18px, color white, font-size 52px, line-height 1.15): "Refine Your FDI Radar" "in 5 Minutes." The text "5 Minutes." should be color #D9AA90
+•	Subheadline (margin-top 20px, color rgba(255,255,255,0.72), font-size 17px, max-width 490px, line-height 1.65): "India's first AI compliance platform for foreign investors, startups raising capital, and MNCs entering the Indian market. Powered by live DPIIT, RBI, SEBI, and CCI regulatory intelligence."
+•	CTA row (margin-top 44px, display flex, gap 14px): Button 1: "Start Your Assessment →" — #A65E46 background, white text, large (padding 16px 32px, font-size 16px) Button 2: "View Sample Report" — ghost-white
+•	Trust micro-copy (margin-top 22px, color rgba(255,255,255,0.45), font-size 12px): "Powered by: DPIIT FDI Policy 2020 · RBI Master Directions · 15+ Press Notes · CCI Regulations 2024"
+RIGHT COLUMN (45%, display flex, align-items center, justify-content center, padding-top 80px): Floating mock report card (white, border-radius 16px, padding 28px, box-shadow 0 24px 64px rgba(0,0,0,0.35), max-width 360px):
+•	"ASAP INTEL" label in 10px uppercase #7A6E66 + "ASAP-2026-0847" right in #A65E46 font-size 10px
+•	Deal tag below: "🇸🇬 Singapore PE Fund → Fintech · 40% CCPS" — background #EBDED4, border-radius 6px, padding 4px 10px, font-size 12px, #3D3630
+•	Divider (1px #E8E0D8)
+•	"COMPLEXITY SCORE" in 10px uppercase #7A6E66 + "HIGH" in 26px font-weight 700 #D97706 + small amber warning icon
+•	Three finding rows (margin-top 12px, gap 8px): Row: green dot + "Route: Automatic Route Eligible" — font-size 13px Row: amber dot + "FEMA Conditions: 3 Apply" — font-size 13px Row: red dot + "RBI NBFC Flag: Review Required" — font-size 13px
+•	Blurred area below (height 56px, background #F8F6F4, filter blur(4px), border-radius 6px, position relative): Overlay: 🔒 icon + "Sign in to unlock full report" text in #A65E46, font-size 11px, centered Apply Framer Motion floating animation: y: [0, -10, 0], repeat Infinity, duration 4, ease "easeInOut"
+Stats Row
+Background: #EBDED4, padding 44px 0, border-top 1px #D9AA90 Four columns with vertical dividers (1px #D9AA90): "₹80.6B" | "FDI into India FY2024-25" "5 min" | "Average Assessment Time" "6+" | "Regulatory Bodies Covered" "500+" | "Assessments Completed" Stat numbers: font-size 38px, font-weight 700, color #07203F Labels: font-size 13px, color #7A6E66
+How It Works Section
+Background: white, padding 96px 48px Header (centered):
+•	Eyebrow: "HOW IT WORKS" — uppercase, 11px, letter-spacing 0.1em, color #7A6E66
+•	H2: "Four steps to complete FDI clarity." — color #02000D, margin-top 12px
+•	Sub: "No law firm. No waiting weeks. Just structured regulatory intelligence." — color #7A6E66, font-size 17px
+Four-step flow (grid 4 columns, gap 0, margin-top 64px, max-width 1000px centered): Each step card: white background, NO card border, centered content, position relative Connecting line between cards: horizontal line (#D9AA90, 1px, top 32px of icon) connecting all 4 steps
+Step 1: Circle (64px, background #EBDED4, border 2px #D9AA90, centered number "01" in #07203F, font-weight 700, font-size 16px) + Title "Enter Parameters" (H3, margin-top 16px) + Description "Describe your investment — sector, structure, ownership %, investor origin. Takes under 2 minutes." (font-size 14px, color #7A6E66, text-center, margin-top 8px)
+Step 2: Circle with "02" + Title "AI Scans 6 Regulators" + Description "Our engine cross-references DPIIT FDI Policy, RBI Master Directions, SEBI, CCI, and sector-specific regulations simultaneously."
+Step 3: Circle with "03" + Title "Receive Your Report" + Description "Get a structured 12-point compliance assessment with risk ratings, conditions, filing deadlines, and full source citations."
+Step 4: Circle with "04" + Title "Take Action" + Description "Download the PDF, ask follow-up questions via AI, or connect with our Verified Law Partners for execution support."
+Bottom CTA Banner
+Background: #07203F, padding 80px 48px, text-center H2 (white): "Your first assessment is free." Sub (rgba white 0.7, font-size 17px, margin-top 12px): "No credit card required. Regulatory clarity in 5 minutes." Button (margin-top 32px): "Start Your Assessment →" — background #A65E46, white text, large
+Footer
+Background: #02000D, padding-top 32px Disclaimer row (padding 16px 48px, border-bottom 1px rgba(255,255,255,0.08)): Text (rgba white 0.4, font-size 11px, text-center, line-height 1.8): "DISCLAIMER: All reports and analyses provided by Asap Intel contain preliminary regulatory information based solely on user-provided inputs. No material on this platform constitutes legal advice. Asap Intel is not a law firm. Always consult a qualified legal practitioner before making any compliance or investment decision."
+Main footer row (padding 24px 48px, display flex, justify-content space-between, align-items center): Left: Shield icon (#A65E46) + "Asap Intel" white font-weight 600 Center: "© 2026 Asap Intel Technologies Pvt. Ltd. All rights reserved." — rgba white 0.4, font-size 12px Right: "Privacy Policy · Terms of Use · Contact" — rgba white 0.5, font-size 12px
+________________________________________
+SCREEN 2: PARAMETER WIZARD
+Route: /assess
+Single page with internal step state (step 1, 2, 3). Background: #F4F0EC (very light warm).
+Outer container: max-width 700px, centered, padding 48px 0
+Step progress indicator (top of page, centered): Three circles connected by lines Active: filled #07203F, white number Completed: filled #A65E46, white checkmark Upcoming: white background, border 1px #E8E0D8, #7A6E66 number Labels below each: "Investor Profile" / "Investment Structure" / "Target Details" Line color: #E8E0D8
+Content card: white background, border 1px #E8E0D8, border-radius 16px, padding 40px 48px
+________________________________________
+WIZARD STEP 1: Investor Profile
+Title H2: "Tell us about the investor" Subtitle: "This determines applicable regulatory routes and any special screening requirements."
+FIELD 1: Country of Origin Label: "Investor's country of origin" (required *) Component: Searchable select dropdown with search input at top of dropdown list. Include ALL countries. Ensure these are specifically included and searchable: Singapore, Mauritius, United States, United Kingdom, Japan, UAE, Netherlands, Germany, France, South Korea, Canada, Australia, Switzerland, Luxembourg, Ireland, Sweden, Norway, Denmark, Finland, Belgium, Italy, Spain, Austria, New Zealand, Israel, Brazil, Russia, South Africa, Kenya, Nigeria, Indonesia, Malaysia, Thailand, Vietnam, Philippines, Taiwan, Hong Kong, Macao, Saudi Arabia, Qatar, Kuwait, Bahrain, Oman, Egypt, Turkey, Mexico, Argentina, Chile, Poland, Czech Republic, Hungary, Romania, Greece, Portugal, India (for NRI investments) — and all other sovereign nations.
+LAND-BORDER AUTO-FLAG: When user selects any of these countries — China, Pakistan, Bangladesh, Nepal, Bhutan, Myanmar, Afghanistan — immediately show an animated warning banner below the dropdown (Framer Motion slide-down, duration 0.3s): Background: #FEF3C7, border 1px #FCD34D, border-left 3px solid #F59E0B, border-radius 8px, padding 14px 18px Icon: AlertTriangle (Lucide, 16px, #D97706) + text (font-size 13px, #92400E): "Land-Border Country Detected — Press Note 3 (2020) applies to this investor origin. Prior Government approval is required for this investment regardless of sector or ownership percentage. This will be fully analyzed in your report."
+TAIWAN / HONG KONG FLAG: When user selects Taiwan or Hong Kong, show a different softer banner: Background: #EFF6FF, border 1px #BFDBFE, border-radius 8px, padding 12px 16px Text (font-size 12px, #1E40AF): "Note: Investments involving Taiwan or Hong Kong entities may be subject to enhanced regulatory review depending on beneficial ownership structure. This will be assessed in your report."
+FIELD 2: Existing India Entity (add ABOVE the Other Countries question) Label: "Does the investor have an existing registered entity in India?" Tooltip (ⓘ hover): "If the investor already operates in India through a registered entity, the investment may flow through downstream investment rules rather than direct FDI. This affects applicable compliance requirements." Radio/segmented options as horizontal cards (2 rows of 3): "No — This is a new investment" (default selected) "Yes — Wholly Owned Subsidiary (WOS)" "Yes — Branch Office" "Yes — Liaison / Representative Office" "Yes — Joint Venture (with Indian partner)" "Yes — Foreign Owned & Controlled Company (FOCC)" Selected card: border 2px #A65E46, background #FDF8F5
+FIELD 3: Registered HQ in Other Countries Label: "Does the investor have registered headquarters in any other country?" Tooltip: "Investors routing investment through third countries (e.g., Mauritius, Singapore holding companies) may have different regulatory treatment depending on the ultimate beneficial owner's origin." Toggle: Yes / No (default No) If Yes: slide-down (Framer Motion) multi-select dropdown labeled "Which countries?" — same country list with search
+FIELD 4: Investor Type Label: "Investor type" Horizontal segmented buttons (single select): "PE / VC Fund" | "Strategic MNC" | "Family Office" | "Sovereign Wealth Fund" | "Individual Investor" Active: background #07203F, white text. Inactive: white background, border 1px #E8E0D8
+Bottom row: Next button "Continue →" (primary, right-aligned, disabled until Country + Investor Type are selected)
+________________________________________
+WIZARD STEP 2: Investment Structure
+Title H2: "Define the investment structure" Subtitle: "Instrument type and ownership percentage determine FEMA pricing guidelines and sectoral cap compliance."
+FIELD 1: Investment Instrument Label: "Investment instrument type" Four selectable cards (2x2 grid, gap 12px): Card 1: DollarSign icon + "Equity Shares" + "Standard ownership shares in the company" Card 2: RefreshCw icon + "Preference Shares (CCPS)" + "Compulsorily convertible — most common for institutional investors" Card 3: FileText icon + "Convertible Debentures (CCDs)" + "Debt converting mandatorily to equity on specified terms" Card 4: Zap icon + "Convertible Note" + "Available for DPIIT-recognized startups (min ₹25L per tranche)" Selected card: border 2px #A65E46, background #FDF8F5 Each card has ⓘ icon with tooltip explaining FEMA treatment
+FIELD 2: Proposed Ownership Percentage Label: "Proposed ownership after investment (fully diluted basis)" Dual control: number input (right-aligned, suffix "%") + range slider below (1-100, step 1) Both controls synced in real time Threshold markers below slider track: 26%: "Significant minority" 49%: "Common sectoral cap" 74%: "Insurance / Banking cap" 100%: "Full ownership" Markers as small vertical ticks with labels in #7A6E66, font-size 11px
+FIELD 3: Stage of Target Company Label: "Stage of the target company" Three horizontal selectable cards: "Startup (Unlisted, Early-Stage)" + sub "DPIIT-recognized or incorporated within last 10 years" "Established (Unlisted, Profitable)" + sub "Private company with revenue and operations" "Listed Company (BSE / NSE)" + sub "Shares traded on a recognized Indian stock exchange — SEBI norms apply"
+Bottom row: Back button (left, ghost) + Next button (right, primary)
+________________________________________
+WIZARD STEP 3: Target Details
+Title H2: "Target sector and investment route" Subtitle: "Sectoral caps and conditions vary significantly. We will check CCI merger control thresholds automatically."
+FIELD 1: Target Sector Label: "Primary sector of the target company" (required) Searchable dropdown with grouped options:
+GROUP "Higher Complexity Sectors": Fintech / NBFC / Payment Aggregator Insurance (Life or Non-Life) Defence Manufacturing Pharmaceuticals (Brownfield Acquisition) Broadcasting / Print Media Satellites and Space Technology Banking (Private Sector)
+GROUP "Standard Sectors": IT / Software / SaaS E-commerce (Marketplace Model) Manufacturing (General) Healthcare Services Renewable Energy Telecom Services Real Estate / Construction Development Retail (Single Brand) Retail (Multi-Brand) Logistics and Warehousing Education Services Food Processing Hospitality and Tourism Aviation (Airlines / Ground Handling) Agriculture and Allied Activities
+GROUP "Other": Other (please describe in comments below)
+FIELD 2: Route of Investment Label: "Route of investment" Two large horizontal selectable cards (equal width): Card 1: ArrowRight icon + "Direct Investment" + "The investor directly acquires shares in the Indian target company." Card 2: GitBranch icon + "Indirect Investment (via Holding Entity)" + "Investment is routed through an intermediary holding company." ⓘ tooltip on Card 2: "Downstream investment rules apply when a foreign-owned Indian entity invests in another Indian company. The same FDI sectoral caps and FEMA pricing guidelines apply to the downstream leg." NO "RECOMMENDED" badge or label on either card. Both cards are presented neutrally with no preference indicated.
+FIELD 3: Additional Context (Optional) Label: "Any additional context?" + "(Optional)" in muted Textarea: placeholder "E.g., specific business activities, existing FDI history, pending regulatory approvals, convertibility timelines..." Max 350 characters, show live counter "0 / 350" bottom-right of textarea
+FIELD 4: Approximate Deal Value (Optional — for CCI threshold check) Label: "Approximate deal value" + "(Optional — used for CCI merger control assessment)" Row: Currency toggle "USD" | "INR" (segmented) + number input Helper text below: "Deals exceeding ₹2,000 Cr (~USD 240M) may require mandatory pre-merger notification to the Competition Commission of India (CCI)." — font-size 12px, #7A6E66
+Bottom row: Back (ghost, left) + "Generate My Assessment →" with ArrowRight icon (primary, right) Lock micro-copy below button: "🔒 Your inputs are processed securely. We do not store personal data without consent."
+________________________________________
+SCREEN 3: PROCESSING
+Route: /processing Auto-navigates to /report-preview after animation completes (~5.5 seconds)
+Background: white, full viewport height Layout: centered vertically and horizontally
+Content stack:
+1.	Shield icon (#A65E46, 32px) + "Asap Intel" wordmark (#07203F, font-weight 600) — top, centered
+2.	Spacing 64px
+3.	Subtle animated ring (Framer Motion rotate 360deg, duration 2s, repeat Infinity, 44px circle, border 3px solid #EBDED4, border-top-color #A65E46)
+4.	H3 below ring: "Analyzing your FDI parameters..." — color #02000D, margin-top 20px
+5.	Subtitle: "Cross-referencing 6 regulatory bodies and 15+ Press Notes" — color #7A6E66, font-size 14px, margin-top 8px
+6.	Task list (margin-top 40px, max-width 440px, left-aligned):
+Each task is a row: icon (Clock → CheckCircle) + text + appearing in sequence with Framer Motion stagger
+Task 1 appears at 0s: "Verifying investment parameters..." Task 1 completes at 0.7s → Task 2 appears: "Scanning DPIIT Consolidated FDI Policy 2020..." Task 2 completes at 1.5s → Task 3 appears: "Cross-referencing RBI Master Directions on FEMA..." Task 3 completes at 2.3s → Task 4 appears: "Checking SEBI FPI and AIF Regulations..." Task 4 completes at 3.0s → Task 5 appears: "Analyzing CCI merger control thresholds..." Task 5 completes at 3.7s → Task 6 appears: "Assessing sector-specific regulatory conditions..." Task 6 completes at 4.5s → Task 7 appears: "Compiling your preliminary assessment..." Task 7 completes at 5.2s → navigate to /report-preview
+Completed icon: CheckCircle (#10B981, 16px) Pending icon: Loader2 (#D9AA90, 16px, spinning) Text color when complete: #02000D. Pending: #7A6E66.
+Progress bar: 4px height, full width (max-width 440px), background #EBDED4, fill #A65E46, animates 0→100% over 5.2 seconds
+________________________________________
+SCREEN 4: TEASER REPORT (GATED)
+Route: /report-preview
+Layout: white background, max-width 1080px, centered, padding 0 24px
+DISCLAIMER BANNER (top, full width, sticky): Background #FEF9F0, border-bottom 1px #D9AA90, padding 10px 24px AlertCircle icon (#A65E46, 14px) + text (font-size 12px, #5C4A3A): "Preliminary Information Only — This report is based solely on user-provided inputs and does not constitute legal advice in any form or manner. Consult a qualified legal practitioner before making any decisions."
+REPORT HEADER CARD (white, border 1px #E8E0D8, border-radius 12px, padding 24px, margin-top 20px): Left: "FDI Assessment Report" H2 (#02000D) + "Reference ASAP-2026-0847 · Generated 14 June 2026" in muted 13px Right: Deal summary badge — "🇸🇬 Singapore PE Fund → Fintech (Payment Aggregator) · 40% via CCPS" — background #EBDED4, border-radius 8px, padding 6px 14px, font-size 13px
+COMPLEXITY SCORE CARD (background #FFFBEB, border 1px #FCD34D, border-left 4px solid #F59E0B, border-radius 12px, padding 20px 24px, margin-top 16px): Left: "COMPLIANCE COMPLEXITY SCORE" label 11px uppercase #7A6E66 + "HIGH" in 30px font-weight 700 #D97706 Right (aligned right): "⚠️ 3 Regulatory Considerations Detected — 1 Requiring Priority Attention" — font-size 13px #D97706
+SECTION 1 — VISIBLE (trust builder): White card, border 1px #E8E0D8, border-radius 12px, padding 24px, margin-top 16px Section header: CheckCircle icon (#10B981) + "Route Determination" H3 + right: "AUTOMATIC ROUTE" badge (background #D1FAE5, text #065F46, border-radius 100px, font-size 12px, padding 3px 12px) Content: Green checkmark row: "Investment qualifies for Automatic Route under DPIIT FDI Policy 2020 — no prior government approval required." Amber warning row: "⚠️ NBFC Activity Flag — Payment aggregator classification may require separate RBI licensing. Full analysis in Section 3." Source box (background #F8F6F4, border-left 2px #D9AA90, padding 10px 14px, border-radius 0 6px 6px 0, font-size 12px, #7A6E66): "Source: DPIIT Consolidated FDI Policy 2020, Para 5.2.1 · Press Note 3 (2020 Series) · Press Note 2 (2026 Series)"
+SECTIONS 2-5 — BLURRED AND LOCKED: Position: relative container, overflow: hidden Content beneath blur (still renders, shows structure): Four section headers visible through blur: "Sectoral Cap Analysis" / "FEMA Compliance Conditions (RBI)" / "Post-Investment Filing Obligations" / "Risk Rating Summary" Each section has placeholder rows of content CSS: filter: blur(6px) on the content container
+Lock Overlay (position absolute, top 0, left 0, right 0, bottom 0): Background: rgba(255,255,255,0.82) Centered content (flex column, align center): Lock icon (Lucide, 36px, #07203F) H3 (margin-top 16px): "Unlock Your Complete FDI Analysis" Sub (font-size 15px, #7A6E66, max-width 380px, text-center, margin-top 8px): "Access the full 12-point compliance report including sectoral cap analysis, FEMA filing obligations, CCI assessment, and source citations." Feature rows (margin-top 20px, gap 8px): ✓ Sectoral cap breakdown across DPIIT, RBI, SEBI ✓ Exact filing deadlines with calendar dates ✓ Source citations for every regulatory finding ✓ AI-powered Q&A on your specific report Primary button (margin-top 24px): "Sign Up Free to Unlock →" (background #A65E46, white, large) Secondary (margin-top 12px): "Already have an account? Log in" (link, #07203F)
+________________________________________
+SCREEN 5: SIGN UP
+Appears as shadcn Dialog overlaying /report-preview Cannot be dismissed by clicking outside — user must explicitly close or complete
+Dialog content (max-width 440px): Shield icon (#A65E46) + "Asap Intel" wordmark (#07203F) — centered top H2 (margin-top 16px): "Create your account" Sub: "Your report is ready. Sign-up takes under 30 seconds."
+Fields: Full Name: Input placeholder "Your full name" Work Email: Input placeholder "work@company.com" Password: Password Input placeholder "Create a password (min 8 characters)"
+Primary button (full width, margin-top 20px): "Create Account & Unlock Report →" — background #A65E46, white Divider: "or" Google button (white, border 1px #E8E0D8, full width): "Continue with Google" + Google icon
+Footer: "By creating an account you agree to our Terms and Privacy Policy." font-size 12px muted
+On click "Create Account": mock success — set auth.isLoggedIn = true, auth.userName = "Prashant Sharma" — then navigate to /pricing
+________________________________________
+SCREEN 6: PRICING
+Route: /pricing Background: #F4F0EC
+Page header (centered, padding-top 64px): Eyebrow: "CHOOSE YOUR REPORT TYPE" — 11px uppercase #7A6E66 H2: "Pay only for what you need." — color #02000D Sub: "One-time purchase per report. No monthly fees. No subscriptions." — color #7A6E66
+TWO PRICING CARDS (grid 2 columns, gap 24px, max-width 760px centered, margin-top 48px):
+CARD 1 — STANDARD (border 1px #E8E0D8, border-radius 16px, padding 32px): FileText icon (32px, #07203F) in circle (64px, background #EBDED4) Plan name H3: "Standard Assessment" Price: "₹18,000" — font-size 44px, font-weight 700, #02000D + " /report" in muted Sub: "Best for single-sector, straightforward investments" — #7A6E66, font-size 14px
+Feature list (margin-top 24px, gap 10px): NOTE: AI Q&A must be the FIRST feature listed, highlighted: ★ AI-Powered Q&A (30 days) — this row has background #FDF8F5, border-radius 6px, padding 6px 10px, left-border 3px solid #A65E46, font-weight 500 color #A65E46 ✓ Route determination (Automatic / Government) ✓ Sectoral cap analysis ✓ FEMA conditions checklist (RBI) ✓ 3 regulatory bodies checked ✓ Filing obligation calendar with deadlines ✓ PDF download ✓ Source citations ✓ Valid for 90 days
+Button (full width, margin-top 28px): "Buy Standard Report" — ghost, border #A65E46, text #A65E46
+CARD 2 — COMPREHENSIVE (border 2px #A65E46, border-radius 16px, padding 32px, position relative): "RECOMMENDED" badge removed — do NOT show any badge or label on this card Shield icon (32px, white) in circle (64px, background #A65E46) Plan name H3: "Comprehensive Assessment" Price: "₹25,000" — font-size 44px, font-weight 700, #02000D + " /report" in muted Sub: "Multi-sector, complex structures, complete analysis" — #7A6E66, font-size 14px
+Feature list (margin-top 24px, gap 10px): NOTE: AI Q&A must be the FIRST feature listed, highlighted: ★ AI-Powered Q&A (90 days) — same highlighted row style as above, but border-left #07203F ✓ Everything in Standard ✓ All 6 regulatory bodies checked simultaneously ✓ CCI merger control threshold calculation ✓ Press Note 3 / PN2 (2026) beneficial ownership screening ✓ SEBI / NBFC dual-regulator analysis ✓ Fintech and regulated-sector deep analysis ✓ Access to Verified Law Partners ✓ Secure report sharing with legal professionals
+Button (full width, margin-top 28px): "Buy Comprehensive Report" — filled, background #A65E46, white
+FREQUENT USERS SECTION (below cards, background white, border 1px #E8E0D8, border-radius 16px, padding 28px 32px, max-width 760px centered, margin-top 24px): Label row: Users icon (Lucide) + "Frequent Users" H3 (inline, font-size 17px) Sub: "Save up to 30% when you buy in bundles. Ideal for law firms, PE funds, and deal teams." — font-size 14px #7A6E66, margin-top 6px Three bundle badges (horizontal row, gap 12px, margin-top 18px, flex-wrap wrap): Badge 1: "5 Reports — ₹89,000" + sub "₹17,800 / report" — background #EBDED4, border-radius 8px, padding 12px 20px Badge 2: "10 Reports — ₹1,70,000" + sub "₹17,000 / report · Save 6%" — background #EBDED4 Badge 3: "25 Reports — ₹3,75,000" + sub "₹15,000 / report · Save 17%" — background #07203F, text white, border-radius 8px Link below: "Need more than 25? Contact us for enterprise pricing →" — font-size 13px, color #A65E46
+________________________________________
+SCREEN 7: PAYMENT
+Route: /payment Background: #F4F0EC
+Two-column layout (max-width 900px centered):
+LEFT (60%) — Payment Form: White card, border 1px #E8E0D8, border-radius 16px, padding 36px H2: "Complete your purchase" — #02000D Sub: "Secure payment. Report delivered instantly after payment." — #7A6E66
+Fields (gap 16px): "Cardholder Name" — Input, placeholder "As on card" "Card Number" — Input, placeholder "1234 5678 9012 3456" Two columns: "Expiry" (placeholder "MM / YY") + "CVV" (placeholder "•••") "Billing Email" — Input, pre-filled from sign-up email Checkbox: "Save payment details for future reports"
+Primary button (full width, margin-top 24px, padding 16px): "Pay ₹25,000 →" (background #A65E46, white) On click: button shows spinner + "Processing..." for 2 seconds → button becomes green + "✓ Payment Successful!" → after 1 second → navigate to /report Below button: "🔒 Secured by Razorpay · PCI DSS Compliant · 256-bit SSL"
+RIGHT (40%) — Order Summary: White card, border 1px #E8E0D8, border-radius 16px, padding 28px, sticky "Order Summary" H3 Report: "Comprehensive Assessment" + deal tag (small, #EBDED4 background) Divider Subtotal: ₹25,000 GST (18%): ₹4,500 Divider Total: "₹29,500" H2, font-weight 700, #02000D "Inclusive of all taxes" font-size 12px #7A6E66 Sub: "Billed once. Report valid 90 days."
+________________________________________
+SCREEN 8: FULL REPORT
+Route: /report Redirect to /report-preview if auth.isLoggedIn is false
+Three-column layout: Left sidebar: 220px, sticky Center content: flex 1 Right panel: 320px, sticky
+DISCLAIMER BANNER (full width, sticky top, above everything): Background #FEF9F0, border-bottom 1px #D9AA90, padding 10px 24px, display flex justify-between align-center Left: AlertCircle (14px, #A65E46) + "Preliminary information only. Not legal advice in any form." font-size 12px #5C4A3A Right: ⓘ icon button that opens a tooltip with the full disclaimer text
+LEFT SIDEBAR — Section Navigator: White, border-right 1px #E8E0D8, padding 24px 16px, min-height 100vh "REPORT SECTIONS" label 10px uppercase #7A6E66, margin-bottom 16px Navigation items (gap 4px): Each: colored dot + section name, font-size 14px, padding 8px 12px, border-radius 8px, cursor pointer, hover background #EBDED4 🟢 Route Determination 🟡 Sectoral Cap Analysis 🔴 FEMA Conditions (RBI) 🟡 CCI Assessment 🟡 Sector-Specific Analysis 🟡 Filing Obligations 📋 Source Citations ⬇️ Download PDF
+CENTER — Report Content (padding 24px 32px):
+REPORT HEADER CARD (white, border 1px #E8E0D8, border-radius 12px, padding 24px): Left: "FDI Assessment Report" H2 + "ASAP-2026-0847 · 14 June 2026" muted below Right: Three icon buttons: Download (Lucide Download) + Share (Lucide Share2) + Print (Lucide Printer) Deal tag below: "🇸🇬 Singapore PE Fund · Fintech (Payment Aggregator) · 40% CCPS · Direct Route · India Entity: None"
+OVERALL RISK RATING CARD (below, background #FFFBEB, border 1px #FCD34D, border-left 4px solid #F59E0B, border-radius 12px, padding 24px): Left: "OVERALL RISK RATING" 11px uppercase #7A6E66 + "AMBER — CONDITIONAL" 30px font-weight 700 #D97706 Sub: "Investment is permitted but specific FEMA conditions and sector-specific approvals apply. Review all conditions before proceeding." Right: Three small badges — "✓ Route: Automatic" (green) + "⚠️ 3 Conditions" (amber) + "📋 4 Filings Required" (blue)
+SECTION 1 — Route Determination (white card, border, border-radius 12px, padding 24px, margin-top 16px): Header: CheckCircle green + "Route Determination" H3 + "AUTOMATIC ROUTE" green badge right Finding: "FDI in IT/Fintech sector permitted up to 100% via Automatic Route — no prior government approval required." Sub-finding (amber): "⚠️ NBFC/PA Flag — Payment aggregator activity may require separate RBI Payment Aggregator licence under the 2020 PA-PG Guidelines." Source box (#F8F6F4, border-left #D9AA90): "DPIIT Consolidated FDI Policy 2020, Para 5.2.1 · Press Note 3 (2020 Series) · Press Note 2 (2026 Series)"
+SECTION 2 — Sectoral Cap Analysis (card): Header: Scale icon amber + "Sectoral Cap Analysis" H3 + "REVIEW REQUIRED" amber badge Table-style rows: DPIIT FDI Policy | 100% | ✓ Within cap | IT / Software sector — full ownership permitted RBI (NBFC / PA) | Licencing | ⚠️ Review | PA licence required for payment aggregation activity SEBI | N/A | ✓ Not applicable | No listed securities or AIF involvement detected
+SECTION 3 — FEMA Conditions (card): Header: FileText icon + "FEMA Compliance Conditions (RBI)" H3 Expandable checklist (Accordion): ⚠️ FMV Pricing Requirement — "Shares must be issued at or above Fair Market Value per an internationally accepted methodology, certified by a SEBI-registered merchant banker. Valuation certificate valid 90 days from date of issue." ⚠️ 60-Day Allotment Rule — "Investment funds received from overseas must result in share allotment within 60 calendar days of receipt. Unallotted funds after 60 days must be returned." ⚠️ FC-GPR Filing — "Form FC-GPR to be filed on RBI FIRMS portal within 30 days of share allotment. Late filing triggers Late Submission Fees under FEMA." ✓ Instrument Eligibility — "CCPS (Compulsorily Convertible Preference Shares) qualifies as FDI-eligible equity under FEMA NDI Rules 2019."
+SECTION 4 — CCI Assessment (card): Header: BarChart2 icon + "CCI Merger Control Assessment" H3 + "BELOW THRESHOLD" green badge Finding: "Deal value (USD 6M / ~₹504 Cr) is below both the traditional asset/turnover thresholds and the Deal Value Threshold (₹2,000 Cr) introduced September 2024. No mandatory pre-merger notification to CCI is required." Source: "CCI (Combinations) Regulations 2024 — Deal Value Threshold provisions"
+SECTION 5 — Filing Obligations (card): Header: Calendar icon + "Post-Investment Filing Obligations" H3 Timeline visual (vertical line with nodes): Day 0: "Investment Funds Received" (blue node) Day +30: "FC-GPR Filing Due" — RED URGENT badge — "File on RBI FIRMS portal. Required documents: FIRC, KYC, valuation certificate, CCPS subscription agreement." Day +30: "PAS-3 Filing Due" — "Return of Allotment with Ministry of Corporate Affairs (MCA)." Day +60: "Share Certificate Issuance" — "Issue physical/demat CCPS certificate to investor." Annual Jul 15: "FLA Annual Return" — "Foreign Liabilities & Assets return on RBI FIRMS. Required every year while investment is outstanding."
+SECTION 6 — Source Citations (card, Accordion): Header: BookOpen icon + "Regulatory Sources Consulted" H3 Expandable list of 7 sources with document names, authority, and date
+SECTION 7 — VERIFIED LAW PARTNERS (card, background #07203F, border-radius 12px, padding 32px, margin-top 24px): NOTE: This is the ONLY place in the entire application where legal professional referrals appear. Header (white): Scale icon + "Verified Law Partners" H3 (white) Sub (rgba white 0.72, font-size 14px): "Need professional support to execute this transaction? Connect with our curated panel of FDI specialists who have reviewed your report."
+Three partner cards in a row (grid 3 columns, gap 16px, margin-top 24px): Each card: background rgba(255,255,255,0.1), border 1px rgba(255,255,255,0.2), border-radius 10px, padding 20px
+•	Firm name (white, font-weight 500)
+•	City badge (#D9AA90 background, #02000D text, font-size 11px)
+•	Two specialty tags (background rgba(255,255,255,0.1), white text, font-size 11px)
+•	"Responds in X hours" (rgba white 0.55, font-size 12px)
+•	"Request Introduction" button (background #A65E46, white, small, full width)
+Card 1: "Krishnamurthy & Associates" · Mumbai · FEMA, Fintech FDI · 4 hours Card 2: "Mehta Chambers" · Bangalore · Startup FDI, RBI Compounding · 2 hours + "Verified" badge (#A65E46 bg) Card 3: "Varma & Co. Regulatory Counsel" · New Delhi · DPIIT Approvals, PN3 Clearances · 6 hours
+Share Context button (centered, margin-top 20px): "Share this report with a selected partner →" — white background, #07203F text, border-radius 8px On click: Dialog with firm selector dropdown + "Add a note (optional)" textarea + "Send Report" button On "Send Report" click: Show success toast "Report shared. Mehta Chambers will contact you within 2 hours."
+Disclaimer line below (rgba white 0.4, font-size 12px, text-center): "Our referral fee is charged to the law partner, not to you. Asap Intel does not provide legal advice."
+RIGHT PANEL — AI Q&A: White background, border-left 1px #E8E0D8, padding 24px Header: MessageSquare icon (#A65E46) + "Ask about this report" H3
+Suggested question chips (flex-wrap, gap 8px, margin-bottom 16px): "What is the FC-GPR deadline?" "Can I increase ownership to 51%?" "What does the CCPS pricing rule mean?" "What if I miss the filing date?" Each chip: background #EBDED4, border-radius 100px, padding 6px 14px, font-size 12px, cursor pointer
+Chat messages (scrollable, max-height 400px): Pre-populated exchange: User bubble (right, background #07203F, white, border-radius 12px 12px 2px 12px, padding 10px 14px, max-width 85%, font-size 14px): "What happens if we miss the 30-day FC-GPR deadline?"
+AI bubble (left, background #F8F6F4, border 1px #E8E0D8, border-radius 12px 12px 12px 2px, padding 12px 14px, max-width 85%, font-size 14px, color #3D3630): "If FC-GPR is not filed within 30 days of share allotment, it becomes a FEMA contravention. You will need to apply for compounding under Section 15 of FEMA 1999. For procedural delays on amounts under ₹10 Cr, RBI typically imposes compounding fees between ₹25,000 to ₹2 lakh. The theoretical maximum is 3x the investment amount. We recommend proactive compounding rather than waiting for RBI to initiate proceedings. (Source: RBI Foreign Exchange (Compounding Proceedings) Rules, 2024)"
+Chat input row: Input placeholder "Ask a question about this report..." + Send button (ArrowRight icon, background #A65E46, white)
+________________________________________
+SCREEN 9: DASHBOARD
+Route: /dashboard Redirect to / if auth.isLoggedIn is false
+Persistent App Shell: Left sidebar (240px, fixed, background #07203F, min-height 100vh): Top: Shield (#A65E46) + "Asap Intel" white wordmark, padding 24px User section: Avatar circle (#A65E46 background, initials "PS") + "Prashant Sharma" white font-weight 500 + "Comprehensive Plan" in rgba white 0.6 font-size 12px Nav items (padding 8px 20px each, gap 4px): LayoutDashboard "Dashboard" — active: background rgba(white,0.12), white; inactive: rgba white 0.65 FileText "My Reports" CalendarDays "Compliance Calendar" Bell "Regulatory Alerts" Scale "Verified Law Partners" Settings "Settings" Bottom: "2 / reports used this month" + small progress bar + "Buy More Reports →" button (#A65E46, small)
+Main content (background #F4F0EC, padding 32px):
+Stats row (grid 4 columns, gap 16px): White card, border-left 3px solid #A65E46, padding 20px: "2" H2 + "Reports This Month" label + "Your next report: 48 hours" muted White card, border-left 3px solid #F59E0B, padding 20px: "4" H2 + "Upcoming Filings" label + "Next: FC-GPR in 22 days" muted White card, border-left 3px solid #10B981, padding 20px: "1" H2 + "Regulatory Alert" label + "New Press Note issued" muted White card, border-left 3px solid #07203F, padding 20px: "3" H2 + "Entities Tracked" label + "Compliance monitored" muted
+Recent Reports (white card, border 1px #E8E0D8, border-radius 12px, padding 24px, margin-top 24px): Header row: "Recent Assessments" H3 + "New Assessment +" button (right, #A65E46 background, white, small) Table (font-size 14px): Columns: Date | Reference | Deal Summary | Report Type | Risk | Status | Action Row 1: 14 Jun 2026 | ASAP-2026-0847 | "🇸🇬 Singapore PE → Fintech 40%" | Comprehensive | AMBER badge | Complete | "View" link Row 2: 28 May 2026 | ASAP-2026-0831 | "🇺🇸 US VC Fund → SaaS 25%" | Standard | GREEN badge | Complete | "View" link Row 3: 10 May 2026 | ASAP-2026-0812 | "🇦🇪 UAE Family Office → Healthcare 30%" | Comprehensive | AMBER badge | Complete | "View" link
+Compliance Calendar (white card, padding 24px, margin-top 24px): "Upcoming Filing Obligations" H3 List items: 🔴 "FC-GPR Filing — ASAP-2026-0847" + "Due 30 Jun 2026" right + "22 days · URGENT" red badge 🟡 "PAS-3 Filing — ASAP-2026-0847" + "Due 30 Jun 2026" right 🟢 "FLA Annual Return" + "Due 15 Jul 2026" right + "37 days" ⚫ "FC-TRS — ASAP-2026-0831" + "Completed 28 May 2026" right + "✓ Done" green
+________________________________________
+CRITICAL RULES — APPLY WITHOUT EXCEPTION
+1.	The Verified Law Partners section appears in EXACTLY ONE place: Section 7 of the full report (/report). It must NOT appear on: the landing page, the navbar, any section before the report, the post-payment screen, any popup or toast after payment, or the dashboard sidebar. Remove it from all other locations.
+2.	No post-payment popup, interstitial, or toast about law partners. After payment success, navigate directly to /report.
+3.	The word "marketplace" must never appear anywhere in the application. The word "network" must not be combined with "law firm." The approved term is "Verified Law Partners" only.
+4.	The "Direct Investment" and "Indirect Investment" cards in Step 3 must have NO "Recommended" badge, label, star, or any visual preference indicator. Present both options neutrally.
+5.	The disclaimer popup (when user clicks Start Assessment for the first time) must require a checkbox tick before the Continue button becomes active. It cannot be dismissed otherwise.
+6.	All pricing shows exactly two tiers: ₹18,000 (Standard) and ₹25,000 (Comprehensive). No subscriptions. No monthly pricing. The Frequent Users bundle section is a separate UI element below the two cards.
+7.	In both pricing cards, the AI-Powered Q&A feature must appear as the FIRST item in the feature list, visually highlighted with a left-border accent and distinct background.
+8.	Replace every instance of "FDI Compass" with "Asap Intel". All report references use the format "ASAP-2026-XXXX".
+9.	The country dropdown in Step 1 must include Taiwan and Hong Kong and must have a search/filter input at the top of the dropdown list.
+10.	The India entity question must appear ABOVE the "Headquarters in other countries" question in Step 1.
+
