@@ -39,9 +39,6 @@ export default function PricingPage() {
           </p>
 
           <ul className="space-y-3 mb-8 flex-1">
-            <li className="flex items-start gap-2 bg-[#FDF8F5] rounded-md px-2.5 py-1.5 border-l-[3px] border-l-[#A65E46] text-[#A65E46] font-medium text-[14px] -ml-2.5 mb-4">
-              <span className="mt-0.5">★</span> AI-Powered Q&A (30 days)
-            </li>
             <li className="flex items-start gap-2 text-[14px] text-[#3D3630]">
               <Check size={16} className="text-[#10B981] shrink-0 mt-0.5" /> Route determination (Automatic / Government)
             </li>
@@ -93,9 +90,6 @@ export default function PricingPage() {
           </p>
 
           <ul className="space-y-3 mb-8 flex-1">
-            <li className="flex items-start gap-2 bg-[#FDF8F5] rounded-md px-2.5 py-1.5 border-l-[3px] border-l-[#07203F] text-[#A65E46] font-medium text-[14px] -ml-2.5 mb-4">
-              <span className="mt-0.5">★</span> AI-Powered Q&A (90 days)
-            </li>
             <li className="flex items-start gap-2 text-[14px] text-[#3D3630] font-medium">
               <Check size={16} className="text-[#10B981] shrink-0 mt-0.5" /> Everything in Standard
             </li>

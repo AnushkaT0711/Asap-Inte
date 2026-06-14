@@ -2,9 +2,11 @@ import { Redirect, useLocation, Link } from "wouter";
 import { useAppContext } from "@/context/AppContext";
 import { Shield, LayoutDashboard, FileText, CalendarDays, Bell, Scale, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { buildDealSummary } from "@/lib/dealSummary";
 
 export default function DashboardPage() {
-  const { auth } = useAppContext();
+  const { auth, wizardData } = useAppContext();
+  const dealSummary = buildDealSummary(wizardData);
   const [, setLocation] = useLocation();
 
   if (!auth.isLoggedIn) {
@@ -118,7 +120,7 @@ export default function DashboardPage() {
                 <tr>
                   <td className="py-4 text-[#3D3630]">14 Jun 2026</td>
                   <td className="py-4 font-medium text-[#02000D]">ASAP-2026-0847</td>
-                  <td className="py-4 text-[#7A6E66]">🇸🇬 Singapore PE &rarr; Fintech 40%</td>
+                  <td className="py-4 text-[#7A6E66]">{dealSummary}</td>
                   <td className="py-4 text-[#3D3630]">Comprehensive</td>
                   <td className="py-4">
                     <span className="bg-[#FEF3C7] text-[#D97706] text-[11px] font-semibold px-2 py-0.5 rounded">AMBER</span>

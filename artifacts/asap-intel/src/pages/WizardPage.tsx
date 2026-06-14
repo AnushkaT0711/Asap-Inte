@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useAppContext } from "@/context/AppContext";
 import { motion } from "framer-motion";
-import { AlertTriangle, DollarSign, RefreshCw, FileText, Zap, ArrowRight, GitBranch, Lock, Info } from "lucide-react";
+import { AlertTriangle, ChevronDown, DollarSign, RefreshCw, FileText, Zap, ArrowRight, GitBranch, Lock, Info } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -25,13 +25,127 @@ const COUNTRIES = [
 const LAND_BORDER_COUNTRIES = ["China", "Pakistan", "Bangladesh", "Nepal", "Bhutan", "Myanmar", "Afghanistan"];
 const ENHANCED_REVIEW_COUNTRIES = ["Taiwan", "Hong Kong", "Macao"];
 
+function CountryDropdown({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const containerRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  const filtered = COUNTRIES.filter(c => c.toLowerCase().includes(search.toLowerCase()));
+
+  useEffect(() => {
+    if (open && searchRef.current) {
+      searchRef.current.focus();
+    }
+  }, [open]);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  return (
+    <div ref={containerRef} style={{ position: 'relative' }}>
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        data-testid="country-dropdown-trigger"
+        style={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '0 12px',
+          height: '40px',
+          border: '1px solid #E8E0D8',
+          borderRadius: '8px',
+          backgroundColor: 'white',
+          textAlign: 'left',
+          fontSize: '14px',
+          color: value ? '#02000D' : '#7A6E66',
+          cursor: 'pointer',
+          outline: 'none',
+        }}
+      >
+        <span>{value || 'Select a country...'}</span>
+        <ChevronDown size={16} color="#7A6E66" style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.15s' }} />
+      </button>
+
+      {open && (
+        <div style={{
+          position: 'absolute',
+          top: 'calc(100% + 4px)',
+          left: 0,
+          right: 0,
+          zIndex: 50,
+          backgroundColor: 'white',
+          border: '1px solid #E8E0D8',
+          borderRadius: '8px',
+          boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
+        }}>
+          <div style={{ padding: '8px 8px 4px' }}>
+            <input
+              ref={searchRef}
+              type="text"
+              placeholder="Search countries..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              data-testid="country-search-input"
+              style={{
+                width: '100%',
+                padding: '6px 10px',
+                border: '1px solid #E8E0D8',
+                borderRadius: '6px',
+                fontSize: '13px',
+                outline: 'none',
+                boxSizing: 'border-box',
+              }}
+            />
+          </div>
+          <div style={{ overflowY: 'auto', maxHeight: '240px' }}>
+            {filtered.length === 0 && (
+              <div style={{ padding: '10px 12px', fontSize: '13px', color: '#7A6E66' }}>No countries found</div>
+            )}
+            {filtered.map(c => (
+              <button
+                key={c}
+                type="button"
+                data-testid={`country-option-${c.replace(/\s+/g, '-').toLowerCase()}`}
+                onClick={() => { onChange(c); setOpen(false); setSearch(''); }}
+                style={{
+                  display: 'block',
+                  width: '100%',
+                  textAlign: 'left',
+                  padding: '8px 12px',
+                  fontSize: '14px',
+                  color: value === c ? '#A65E46' : '#02000D',
+                  backgroundColor: value === c ? '#FDF8F5' : 'transparent',
+                  border: 'none',
+                  cursor: 'pointer',
+                  transition: 'background-color 0.1s',
+                }}
+                onMouseEnter={e => { if (value !== c) (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#F8F6F4'; }}
+                onMouseLeave={e => { if (value !== c) (e.currentTarget as HTMLButtonElement).style.backgroundColor = 'transparent'; }}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function WizardPage() {
   const [, setLocation] = useLocation();
   const { wizardData, setWizardData } = useAppContext();
   const [step, setStep] = useState(1);
-  const [countrySearch, setCountrySearch] = useState("");
-
-  const filteredCountries = COUNTRIES.filter(c => c.toLowerCase().includes(countrySearch.toLowerCase()));
 
   // Redirect if disclaimer not accepted
   useEffect(() => {
@@ -80,26 +194,10 @@ export default function WizardPage() {
                 {/* FIELD 1: Country */}
                 <div className="space-y-3">
                   <Label className="text-[13px] font-medium text-[#7A6E66]">Investor's country of origin <span className="text-[#EF4444]">*</span></Label>
-                  <Select value={wizardData.originCountry} onValueChange={(v) => setWizardData(prev => ({...prev, originCountry: v}))}>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select a country..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <div className="p-2">
-                        <Input 
-                          placeholder="Search countries..." 
-                          value={countrySearch} 
-                          onChange={(e) => setCountrySearch(e.target.value)} 
-                          className="mb-2"
-                        />
-                      </div>
-                      <SelectGroup>
-                        {filteredCountries.map(c => (
-                          <SelectItem key={c} value={c}>{c}</SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
+                  <CountryDropdown
+                    value={wizardData.originCountry}
+                    onChange={(v) => setWizardData(prev => ({...prev, originCountry: v}))}
+                  />
 
                   {LAND_BORDER_COUNTRIES.includes(wizardData.originCountry) && (
                     <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="bg-[#FEF3C7] border border-[#FCD34D] border-l-[3px] border-l-[#F59E0B] rounded-lg p-3.5 flex gap-3 mt-2">

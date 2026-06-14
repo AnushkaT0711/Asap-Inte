@@ -8,11 +8,14 @@ import { SiGoogle } from "react-icons/si";
 import { Shield } from "lucide-react";
 import { useAppContext } from "@/context/AppContext";
 import { useLocation } from "wouter";
+import { buildDealSummary, getTodayFormatted } from "@/lib/dealSummary";
 
 export default function ReportPreviewPage() {
   const [isSignUpOpen, setIsSignUpOpen] = useState(false);
-  const { setAuth } = useAppContext();
+  const { setAuth, wizardData } = useAppContext();
   const [, setLocation] = useLocation();
+  const dealSummary = buildDealSummary(wizardData);
+  const todayStr = getTodayFormatted();
 
   const handleSignUp = () => {
     setAuth({
@@ -39,10 +42,10 @@ export default function ReportPreviewPage() {
         <div className="bg-white border border-[#E8E0D8] rounded-xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h2 className="text-[#02000D] text-[24px] font-semibold">FDI Assessment Report</h2>
-            <p className="text-[#7A6E66] text-[13px] mt-1">Reference ASAP-2026-0847 &middot; Generated 14 June 2026</p>
+            <p className="text-[#7A6E66] text-[13px] mt-1">Reference ASAP-2026-0847 &middot; Generated {todayStr}</p>
           </div>
           <div className="bg-[#EBDED4] rounded-lg px-3.5 py-1.5 text-[13px] text-[#3D3630] font-medium">
-            🇸🇬 Singapore PE Fund &rarr; Fintech (Payment Aggregator) &middot; 40% via CCPS
+            {dealSummary}
           </div>
         </div>
 

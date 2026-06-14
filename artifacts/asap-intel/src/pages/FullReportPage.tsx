@@ -1,6 +1,7 @@
 import { AlertCircle, Info, Download, Share2, Printer, CheckCircle, Scale, FileText, BarChart2, Calendar, BookOpen, MessageSquare, ArrowRight } from "lucide-react";
 import { Redirect, useLocation } from "wouter";
 import { useAppContext } from "@/context/AppContext";
+import { buildDealSummary, getTodayFormatted } from "@/lib/dealSummary";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 
 export default function FullReportPage() {
-  const { auth } = useAppContext();
+  const { auth, wizardData } = useAppContext();
+  const dealSummary = buildDealSummary(wizardData);
+  const todayStr = getTodayFormatted();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   
@@ -113,7 +116,7 @@ export default function FullReportPage() {
               <div className="flex justify-between items-start">
                 <div>
                   <h2 className="text-[#02000D] text-[24px] font-semibold">FDI Assessment Report</h2>
-                  <p className="text-[#7A6E66] text-[13px] mt-1">ASAP-2026-0847 &middot; 14 June 2026</p>
+                  <p className="text-[#7A6E66] text-[13px] mt-1">ASAP-2026-0847 &middot; {todayStr}</p>
                 </div>
                 <div className="flex gap-2">
                   <button className="p-2 border border-[#E8E0D8] rounded-md text-[#7A6E66] hover:bg-gray-50"><Download size={16} /></button>
@@ -123,7 +126,7 @@ export default function FullReportPage() {
               </div>
               
               <div className="mt-5 bg-[#F8F6F4] rounded-lg p-3 text-[13px] text-[#3D3630] font-medium border border-[#E8E0D8]/60 inline-block">
-                🇸🇬 Singapore PE Fund &middot; Fintech (Payment Aggregator) &middot; 40% CCPS &middot; Direct Route &middot; India Entity: None
+                {dealSummary} &middot; {wizardData.route || 'Direct Route'} &middot; India Entity: {wizardData.hasIndiaEntity === 'No — This is a new investment' ? 'None' : wizardData.hasIndiaEntity}
               </div>
             </div>
 

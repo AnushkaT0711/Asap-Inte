@@ -6,9 +6,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useAppContext } from "@/context/AppContext";
 import { useLocation, Redirect } from "wouter";
 import { useState } from "react";
+import { buildDealSummary } from "@/lib/dealSummary";
 
 export default function PaymentPage() {
-  const { selectedPlan, auth } = useAppContext();
+  const { selectedPlan, auth, wizardData } = useAppContext();
+  const dealSummary = buildDealSummary(wizardData);
   const [, setLocation] = useLocation();
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -108,7 +110,7 @@ export default function PaymentPage() {
                 {selectedPlan.plan === 'standard' ? 'Standard Assessment' : 'Comprehensive Assessment'}
               </div>
               <div className="bg-[#EBDED4] rounded px-2.5 py-1 text-[11px] text-[#3D3630] font-medium inline-block">
-                🇸🇬 Singapore PE Fund &rarr; Fintech 40%
+                {dealSummary}
               </div>
             </div>
 
