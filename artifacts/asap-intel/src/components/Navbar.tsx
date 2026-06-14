@@ -24,7 +24,7 @@ export function Navbar() {
       <nav className="h-[64px] bg-[#07203F] sticky top-0 z-50 flex items-center justify-between px-6 md:px-12 w-full border-b border-[#D9AA90]/20">
         <Link href="/" className="flex items-center gap-2" data-testid="nav-logo">
           <Shield size={22} className="text-[#A65E46]" />
-          <span className="text-white font-semibold text-[18px]">Asap Intel</span>
+          <span className="text-white font-semibold text-[18px]">ASAP Intel</span>
         </Link>
         
         <div className="hidden md:flex items-center gap-8">

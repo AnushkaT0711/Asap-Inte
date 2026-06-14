@@ -22,7 +22,7 @@ export default function DashboardPage() {
       <div className="w-[240px] fixed inset-y-0 left-0 bg-[#07203F] flex flex-col z-10">
         <div className="p-6 flex items-center gap-2">
           <Shield size={24} className="text-[#A65E46]" />
-          <span className="text-white font-semibold text-[18px]">Asap Intel</span>
+          <span className="text-white font-semibold text-[18px]">ASAP Intel</span>
         </div>
 
         <div className="px-6 mb-6">

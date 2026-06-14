@@ -161,16 +161,16 @@ export default function LandingPage() {
       <footer className="bg-[#02000D]">
         <div className="px-6 md:px-12 py-4 border-b border-white/10">
           <p className="text-white/40 text-[11px] text-center leading-[1.8] max-w-[1000px] mx-auto">
-            DISCLAIMER: All reports and analyses provided by Asap Intel contain preliminary regulatory information based solely on user-provided inputs. No material on this platform constitutes legal advice. Asap Intel is not a law firm. Always consult a qualified legal practitioner before making any compliance decision.
+            DISCLAIMER: All reports and analyses provided by ASAP Intel contain preliminary regulatory information based solely on user-provided inputs. No material on this platform constitutes legal advice. ASAP Intel is not a law firm. Always consult a qualified legal practitioner before making any compliance decision.
           </p>
         </div>
         <div className="px-6 md:px-12 py-6 flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-2">
             <Shield size={18} className="text-[#A65E46]" />
-            <span className="text-white font-semibold text-[14px]">Asap Intel</span>
+            <span className="text-white font-semibold text-[14px]">ASAP Intel</span>
           </div>
           <div className="text-white/40 text-[12px]">
-            &copy; 2026 Asap Intel Technologies Pvt. Ltd. All rights reserved.
+            &copy; 2026 ASAP Intel Technologies Pvt. Ltd. All rights reserved.
           </div>
           <div className="text-white/50 text-[12px] flex gap-3">
             <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>

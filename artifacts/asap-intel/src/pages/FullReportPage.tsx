@@ -368,7 +368,7 @@ export default function FullReportPage() {
                   Share this report with a selected partner &rarr;
                 </button>
                 <p className="text-white/40 text-[12px] text-center mt-4">
-                  Our referral fee is charged to the law partner, not to you. Asap Intel does not provide legal advice.
+                  Our referral fee is charged to the law partner, not to you. ASAP Intel does not provide legal advice.
                 </p>
               </div>
             </div>

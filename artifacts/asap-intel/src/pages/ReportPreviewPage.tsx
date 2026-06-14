@@ -179,7 +179,7 @@ export default function ReportPreviewPage() {
           <DialogHeader className="flex flex-col items-center pb-2">
             <div className="flex items-center gap-2 mb-2">
               <Shield size={24} className="text-[#A65E46]" />
-              <span className="text-[#07203F] font-bold text-[18px]">Asap Intel</span>
+              <span className="text-[#07203F] font-bold text-[18px]">ASAP Intel</span>
             </div>
             <DialogTitle className="text-[24px] font-semibold text-[#02000D] mt-2">Create your account</DialogTitle>
             <p className="text-[14px] text-[#7A6E66] text-center mt-1">Your report is ready. Sign-up takes under 30 seconds.</p>
