@@ -23,6 +23,56 @@ function complexityBadge(s: string) {
   return <span className={`text-[11px] font-semibold px-2 py-0.5 rounded uppercase tracking-wide ${bg}`}>{s}</span>;
 }
 
+// 270° gauge: starts at 135°, sweeps clockwise. cx=40 cy=40 r=28 strokeWidth=6
+// Arc endpoint formula: x = 40 + 28*cos(θ°), y = 40 + 28*sin(θ°)
+// Track  (270°): M 20.2,59.8 A 28,28 0 1,1 59.8,59.8   (large-arc=1)
+// LOW 25% (67.5°, end=202.5°): large-arc=0
+// MEDIUM 60% (162°, end=297°): large-arc=0
+// HIGH 90% (243°, end=18°):  large-arc=1
+const GAUGE_CONFIGS: Record<string, { arc: string; color: string }> = {
+  LOW:    { arc: "M 20.2,59.8 A 28,28 0 0,1 14.13,29.28", color: "#10B981" },
+  MEDIUM: { arc: "M 20.2,59.8 A 28,28 0 0,1 52.71,15.05", color: "#F59E0B" },
+  HIGH:   { arc: "M 20.2,59.8 A 28,28 0 1,1 66.63,48.65", color: "#EF4444" },
+};
+
+function ComplexityGauge({ score }: { score: string }) {
+  const cfg = GAUGE_CONFIGS[score] ?? GAUGE_CONFIGS["MEDIUM"];
+  return (
+    <svg width="80" height="80" viewBox="0 0 80 80" aria-label={`Complexity: ${score}`}>
+      {/* track */}
+      <path
+        d="M 20.2,59.8 A 28,28 0 1,1 59.8,59.8"
+        fill="none"
+        stroke="#F4F0EC"
+        strokeWidth="6"
+        strokeLinecap="round"
+      />
+      {/* fill arc */}
+      <path
+        d={cfg.arc}
+        fill="none"
+        stroke={cfg.color}
+        strokeWidth="6"
+        strokeLinecap="round"
+      />
+      {/* center label */}
+      <text
+        x="40"
+        y="43"
+        textAnchor="middle"
+        dominantBaseline="middle"
+        fontSize="9"
+        fontWeight="700"
+        fontFamily="inherit"
+        fill={cfg.color}
+        letterSpacing="0.5"
+      >
+        {score}
+      </text>
+    </svg>
+  );
+}
+
 function routeBadge(route: string) {
   const isAuto = route.toLowerCase().includes("auto");
   return (
@@ -450,7 +500,7 @@ export default function JourneyPage() {
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {verdictBadge(overallVerdict, verdictColor)}
-                    {complexityBadge(complexityScore)}
+                    <ComplexityGauge score={complexityScore} />
                   </div>
                 </div>
                 {topFlags.length > 0 && (
