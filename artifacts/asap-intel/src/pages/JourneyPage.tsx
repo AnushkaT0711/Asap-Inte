@@ -1,11 +1,11 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   Shield, Scale, AlertTriangle, ChevronDown, ChevronRight,
   CheckCircle, Clock, Loader2, FileText, Building2,
-  TrendingUp, ShieldAlert, MapPin, Gavel,
+  ShieldAlert, Gavel, Send, MessageSquare,
 } from "lucide-react";
-import { useAppContext } from "../context/AppContext";
+import { useAppContext, type JourneyData } from "../context/AppContext";
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -128,6 +128,183 @@ function PhaseNav({ active }: { active: string }) {
 }
 
 // ─── main page ───────────────────────────────────────────────────────────────
+
+// ─── AI Q&A panel ────────────────────────────────────────────────────────────
+
+const SUGGESTED_QUESTIONS = [
+  "Is my route really automatic?",
+  "What happens if I miss FC-GPR?",
+  "Can I increase ownership later?",
+  "What are the biggest risks?",
+];
+
+interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+function AiPanel({ journeyData }: { journeyData: JourneyData }) {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
+
+  const send = async (text: string) => {
+    const question = text.trim();
+    if (!question || loading) return;
+
+    const userMsg: ChatMessage = { role: "user", content: question };
+    const nextHistory = [...messages, userMsg];
+    setMessages(nextHistory);
+    setInput("");
+    setLoading(true);
+
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question,
+          journeyContext: journeyData,
+          chatHistory: messages, // history before this message
+        }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json() as { answer: string };
+      setMessages([...nextHistory, { role: "assistant", content: data.answer }]);
+    } catch {
+      setMessages([...nextHistory, { role: "assistant", content: "Sorry, I couldn't get a response. Please try again." }]);
+    } finally {
+      setLoading(false);
+      inputRef.current?.focus();
+    }
+  };
+
+  const handleChip = (q: string) => {
+    setInput(q);
+    send(q);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      send(input);
+    }
+  };
+
+  const isEmpty = messages.length === 0;
+
+  return (
+    <div className="w-[320px] shrink-0 bg-white border-l border-[#E8E0D8] flex flex-col overflow-hidden">
+
+      {/* Header */}
+      <div className="px-5 py-4 border-b border-[#E8E0D8] shrink-0">
+        <div className="flex items-center gap-2 mb-0.5">
+          <MessageSquare size={16} className="text-[#A65E46]" />
+          <h3 className="text-[14px] font-semibold text-[#02000D]">Ask About Your Analysis</h3>
+        </div>
+      </div>
+
+      {/* Suggested chips — only shown while chat is empty */}
+      {isEmpty && (
+        <div className="px-4 pt-4 pb-2 shrink-0">
+          <p className="text-[11px] text-[#7A6E66] uppercase tracking-widest font-semibold mb-2.5">Suggested questions</p>
+          <div className="flex flex-col gap-2">
+            {SUGGESTED_QUESTIONS.map((q) => (
+              <button
+                key={q}
+                onClick={() => handleChip(q)}
+                disabled={loading}
+                className="text-left text-[12px] text-[#07203F] bg-[#F4F0EC] hover:bg-[#EBDED4] border border-[#E8E0D8] rounded-[8px] px-3 py-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Chat area */}
+      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
+        {messages.map((msg, i) => (
+          <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+            <div
+              className={`max-w-[240px] rounded-[10px] px-3.5 py-2.5 text-[13px] leading-relaxed ${
+                msg.role === "user"
+                  ? "bg-[#07203F] text-white rounded-br-[3px]"
+                  : "bg-[#F4F0EC] text-[#02000D] rounded-bl-[3px]"
+              }`}
+            >
+              {msg.content}
+            </div>
+          </div>
+        ))}
+
+        {loading && (
+          <div className="flex justify-start">
+            <div className="bg-[#F4F0EC] rounded-[10px] rounded-bl-[3px] px-3.5 py-2.5 flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#A65E46] animate-bounce [animation-delay:0ms]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#A65E46] animate-bounce [animation-delay:150ms]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#A65E46] animate-bounce [animation-delay:300ms]" />
+            </div>
+          </div>
+        )}
+
+        {/* Re-show chips as a quick-access bar after first message */}
+        {!isEmpty && !loading && (
+          <div className="pt-1 flex flex-wrap gap-1.5">
+            {SUGGESTED_QUESTIONS.map((q) => (
+              <button
+                key={q}
+                onClick={() => handleChip(q)}
+                disabled={loading}
+                className="text-[11px] text-[#7A6E66] bg-[#F4F0EC] hover:bg-[#EBDED4] border border-[#E8E0D8] rounded-full px-2.5 py-1 transition-colors disabled:opacity-40"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div ref={bottomRef} />
+      </div>
+
+      {/* Input row */}
+      <div className="px-4 pb-2 pt-2 border-t border-[#E8E0D8] shrink-0">
+        <div className="flex items-center gap-2 bg-[#F8F6F4] border border-[#E8E0D8] rounded-[10px] pr-1 pl-3 py-1">
+          <input
+            ref={inputRef}
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Ask a follow-up question..."
+            disabled={loading}
+            className="flex-1 bg-transparent text-[13px] text-[#02000D] placeholder-[#B0A89E] outline-none py-1.5 disabled:opacity-50"
+          />
+          <button
+            onClick={() => send(input)}
+            disabled={!input.trim() || loading}
+            className="w-7 h-7 rounded-[6px] bg-[#A65E46] hover:bg-[#8F4F3A] disabled:bg-[#D9C5BC] flex items-center justify-center transition-colors shrink-0"
+          >
+            <Send size={13} color="white" />
+          </button>
+        </div>
+        <p className="text-[10px] text-[#B0A89E] text-center mt-2 leading-snug">
+          Responses are preliminary intelligence only. Not legal advice.
+        </p>
+      </div>
+
+    </div>
+  );
+}
+
+// ─── phase navigator ─────────────────────────────────────────────────────────
 
 const ALL_REGULATORS = ["DPIIT", "RBI", "SEBI", "CCI", "FIPB", "MHA", "ED"];
 
@@ -449,24 +626,8 @@ export default function JourneyPage() {
           </div>
         </div>
 
-        {/* RIGHT: AI Q&A placeholder */}
-        <div className="w-[320px] shrink-0 bg-white border-l border-[#E8E0D8] flex flex-col">
-          <div className="p-5 border-b border-[#E8E0D8]">
-            <div className="flex items-center gap-2">
-              <TrendingUp size={17} className="text-[#A65E46]" />
-              <h3 className="text-[15px] font-medium text-[#02000D]">Ask about this analysis</h3>
-            </div>
-            <p className="text-[12px] text-[#7A6E66] mt-1">AI Q&A — coming next</p>
-          </div>
-          <div className="flex-1 flex items-center justify-center p-6">
-            <div className="text-center">
-              <div className="w-12 h-12 rounded-full bg-[#F4F0EC] flex items-center justify-center mx-auto mb-3">
-                <MapPin size={20} className="text-[#C8BFBA]" />
-              </div>
-              <p className="text-[13px] text-[#7A6E66]">Ask any follow-up question about your FDI scenario once your analysis loads.</p>
-            </div>
-          </div>
-        </div>
+        {/* RIGHT: AI Q&A panel */}
+        <AiPanel journeyData={journeyData} />
 
       </div>
     </div>
