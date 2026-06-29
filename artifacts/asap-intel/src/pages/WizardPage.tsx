@@ -348,7 +348,7 @@ export default function WizardPage() {
                     <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="bg-[#FEF3C7] border border-[#FCD34D] border-l-[3px] border-l-[#F59E0B] rounded-lg p-3.5 flex gap-3 mt-2">
                       <AlertTriangle size={16} className="text-[#D97706] shrink-0 mt-0.5" />
                       <p className="text-[13px] text-[#92400E] leading-relaxed">
-                        <span className="font-semibold">Land-Border Country Detected</span> — Press Note 3 (2020) applies to this investor origin. Prior Government approval is required for this investment regardless of sector or ownership percentage. This will be fully analyzed in your report.
+                        <span className="font-semibold">Land-Border Country Detected</span> — Press Note 3 (2020) applies. Prior Government approval is required unless the investor meets the beneficial ownership and non-control criteria introduced under Press Note 2 (2026 Series). This will be fully analyzed in your journey.
                       </p>
                     </motion.div>
                   )}
@@ -356,7 +356,7 @@ export default function WizardPage() {
                   {ENHANCED_REVIEW_COUNTRIES.includes(wizardData.originCountry) && (
                     <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg p-3 flex gap-3 mt-2">
                       <p className="text-[12px] text-[#1E40AF] leading-relaxed">
-                        <span className="font-semibold">Note:</span> Investments involving Taiwan or Hong Kong entities may be subject to enhanced regulatory review depending on beneficial ownership structure. This will be assessed in your report.
+                        <span className="font-semibold">Note:</span> Investments involving Taiwan or Hong Kong entities may be subject to enhanced regulatory review depending on beneficial ownership structure. This will be assessed in your journey.
                       </p>
                     </motion.div>
                   )}
@@ -714,7 +714,7 @@ export default function WizardPage() {
                       disabled={!isStep3Valid}
                       className="bg-[#A65E46] text-white hover:bg-[#8B4F3B] flex items-center gap-2"
                     >
-                      Generate My Assessment <ArrowRight size={16} />
+                      Analyze My FDI Position <ArrowRight size={16} />
                     </Button>
                   </div>
                   <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#7A6E66]">
