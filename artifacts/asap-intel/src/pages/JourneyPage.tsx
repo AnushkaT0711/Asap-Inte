@@ -1,0 +1,474 @@
+import { useRef, useState } from "react";
+import { motion } from "framer-motion";
+import {
+  Shield, Scale, AlertTriangle, ChevronDown, ChevronRight,
+  CheckCircle, Clock, Loader2, FileText, Building2,
+  TrendingUp, ShieldAlert, MapPin, Gavel,
+} from "lucide-react";
+import { useAppContext } from "../context/AppContext";
+
+// ─── helpers ────────────────────────────────────────────────────────────────
+
+function verdictBadge(v: string, color: string) {
+  const bg = color === "green" ? "bg-[#D1FAE5] text-[#065F46]"
+    : color === "red" ? "bg-[#FEE2E2] text-[#991B1B]"
+    : "bg-[#FEF3C7] text-[#92400E]";
+  return <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wide ${bg}`}>{v}</span>;
+}
+
+function complexityBadge(s: string) {
+  const bg = s === "LOW" ? "bg-[#D1FAE5] text-[#065F46]"
+    : s === "HIGH" ? "bg-[#FEE2E2] text-[#991B1B]"
+    : "bg-[#FEF3C7] text-[#92400E]";
+  return <span className={`text-[11px] font-semibold px-2 py-0.5 rounded uppercase tracking-wide ${bg}`}>{s}</span>;
+}
+
+function routeBadge(route: string) {
+  const isAuto = route.toLowerCase().includes("auto");
+  return (
+    <span className={`text-[12px] font-bold px-3 py-1 rounded-full uppercase tracking-wide ${isAuto ? "bg-[#D1FAE5] text-[#065F46]" : "bg-[#FEF3C7] text-[#92400E]"}`}>
+      {route}
+    </span>
+  );
+}
+
+function SectionCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`bg-white border border-[#E8E0D8] rounded-[12px] p-6 ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+function SectionHeading({ icon, title, id }: { icon: React.ReactNode; title: string; id: string }) {
+  return (
+    <div id={id} className="flex items-center gap-2.5 mb-4 scroll-mt-20">
+      <div className="text-[#A65E46]">{icon}</div>
+      <h2 className="text-[16px] font-semibold text-[#07203F]">{title}</h2>
+    </div>
+  );
+}
+
+function AccordionRow({ label, severity = "medium", children }: { label: string; severity?: "low" | "medium" | "high"; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const bg = severity === "high" ? "bg-[#FEE2E2] text-[#991B1B]"
+    : severity === "low" ? "bg-[#D1FAE5] text-[#065F46]"
+    : "bg-[#FEF3C7] text-[#92400E]";
+  return (
+    <div className="border border-[#E8E0D8] rounded-[8px] overflow-hidden">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-[#FAF8F6] transition-colors"
+      >
+        <div className="flex items-center gap-2.5 flex-1 min-w-0">
+          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded uppercase shrink-0 ${bg}`}>{severity}</span>
+          <span className="text-[14px] text-[#02000D] truncate">{label}</span>
+        </div>
+        <ChevronDown size={15} className={`text-[#7A6E66] shrink-0 ml-2 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="px-4 pb-4 text-[13px] text-[#4A4540] leading-relaxed border-t border-[#E8E0D8] pt-3">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PartnerCard({ name, city, tags, response, verified }: { name: string; city: string; tags: string; response: string; verified?: boolean }) {
+  return (
+    <div className="bg-white/10 border border-white/20 rounded-[10px] p-5 flex flex-col h-full relative">
+      {verified && <div className="absolute top-4 right-4 bg-[#A65E46] w-2 h-2 rounded-full shadow-[0_0_0_2px_rgba(166,94,70,0.3)]" />}
+      <div className="mb-3">
+        <span className="bg-[#D9AA90] text-[#02000D] text-[11px] font-semibold px-2 py-0.5 rounded">{city}</span>
+      </div>
+      <h4 className="text-white font-medium text-[15px] mb-1">{name}</h4>
+      <p className="text-white/70 text-[12px] mb-4">{tags}</p>
+      <div className="mt-auto">
+        <div className="text-white/55 text-[12px] mb-3">{response}</div>
+        <button className="w-full bg-[#A65E46] hover:bg-[#8B4F3B] text-white py-2 rounded-md text-[13px] font-medium transition-colors">
+          Request Introduction
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── phase navigator ─────────────────────────────────────────────────────────
+
+const PHASES = [
+  { id: "phase1", label: "Entry Eligibility", icon: <Shield size={14} /> },
+  { id: "phase2", label: "Structuring", icon: <Building2 size={14} /> },
+  { id: "phase3", label: "Timeline", icon: <Clock size={14} /> },
+  { id: "phase4", label: "Risks & Next Steps", icon: <ShieldAlert size={14} /> },
+];
+
+function PhaseNav({ active }: { active: string }) {
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  return (
+    <nav className="space-y-1">
+      {PHASES.map(p => (
+        <button
+          key={p.id}
+          onClick={() => scrollTo(p.id)}
+          className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[8px] text-left text-[13px] transition-colors ${
+            active === p.id
+              ? "bg-[#07203F] text-white font-medium"
+              : "text-[#4A4540] hover:bg-[#F0ECE8]"
+          }`}
+        >
+          <span className={active === p.id ? "text-[#D9AA90]" : "text-[#A65E46]"}>{p.icon}</span>
+          {p.label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+// ─── main page ───────────────────────────────────────────────────────────────
+
+const ALL_REGULATORS = ["DPIIT", "RBI", "SEBI", "CCI", "FIPB", "MHA", "ED"];
+
+export default function JourneyPage() {
+  const { journeyData } = useAppContext();
+  const [activePhase] = useState("phase1");
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // ── Loading state ──────────────────────────────────────────────────────────
+  if (!journeyData) {
+    return (
+      <div className="min-h-[100dvh] bg-[#F4F0EC] flex flex-col items-center justify-center gap-4">
+        <div className="flex items-center gap-2 mb-6">
+          <Shield size={28} className="text-[#A65E46]" />
+          <span className="text-[#07203F] font-semibold text-lg">ASAP Intel</span>
+        </div>
+        <Loader2 size={32} className="text-[#A65E46] animate-spin" />
+        <p className="text-[15px] text-[#4A4540]">Finalizing your analysis...</p>
+      </div>
+    );
+  }
+
+  const { scenarioSummary, overallVerdict, verdictColor, complexityScore, complexityReason, topFlags, phase1, phase2, phase3, phase4 } = journeyData;
+
+  // ── Full layout ────────────────────────────────────────────────────────────
+  return (
+    <div className="flex flex-col h-[100dvh] bg-[#F4F0EC]">
+
+      {/* Disclaimer banner */}
+      <div className="sticky top-0 z-30 bg-[#07203F] text-white/80 text-[12px] py-2.5 px-5 text-center shrink-0">
+        Preliminary Intelligence Only — This analysis is based on your inputs and does not constitute legal advice.
+      </div>
+
+      {/* Navbar row */}
+      <div className="bg-white border-b border-[#E8E0D8] px-6 py-3 flex items-center gap-2 shrink-0 z-20">
+        <Shield size={22} className="text-[#A65E46]" />
+        <span className="text-[#07203F] font-semibold">ASAP Intel</span>
+        <ChevronRight size={14} className="text-[#C8BFBA] mx-1" />
+        <span className="text-[13px] text-[#7A6E66]">FDI Compliance Journey</span>
+      </div>
+
+      {/* Three-column body */}
+      <div className="flex flex-1 overflow-hidden">
+
+        {/* LEFT: sticky phase navigator */}
+        <div className="w-[240px] shrink-0 bg-white border-r border-[#E8E0D8] p-4 overflow-y-auto">
+          <p className="text-[11px] font-semibold text-[#7A6E66] uppercase tracking-widest mb-3 px-1">Analysis Phases</p>
+          <PhaseNav active={activePhase} />
+
+          <div className="mt-6 border-t border-[#E8E0D8] pt-4">
+            <p className="text-[11px] font-semibold text-[#7A6E66] uppercase tracking-widest mb-2 px-1">Verdict</p>
+            <div className="px-1">{verdictBadge(overallVerdict, verdictColor)}</div>
+            <p className="text-[11px] font-semibold text-[#7A6E66] uppercase tracking-widest mt-3 mb-1.5 px-1">Complexity</p>
+            <div className="px-1">{complexityBadge(complexityScore)}</div>
+            <p className="text-[11px] text-[#7A6E66] mt-1.5 px-1 leading-snug">{complexityReason}</p>
+          </div>
+        </div>
+
+        {/* CENTER: scrollable content */}
+        <div ref={scrollRef} className="flex-1 overflow-y-auto">
+          <div className="max-w-[760px] mx-auto px-8 py-8 space-y-10">
+
+            {/* ── HEADER CARD ─────────────────────────────────────────── */}
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+              <SectionCard>
+                <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+                  <div>
+                    <p className="text-[11px] text-[#7A6E66] uppercase tracking-widest font-semibold mb-1">Scenario Summary</p>
+                    <p className="text-[15px] text-[#02000D] font-medium leading-snug">{scenarioSummary}</p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {verdictBadge(overallVerdict, verdictColor)}
+                    {complexityBadge(complexityScore)}
+                  </div>
+                </div>
+                {topFlags.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-[#F0ECE8]">
+                    {topFlags.map((f, i) => (
+                      <span key={i} className="bg-[#FEF3C7] text-[#92400E] text-[11px] font-medium px-2.5 py-1 rounded-full">
+                        ⚑ {f}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </SectionCard>
+            </motion.div>
+
+            {/* ── PHASE 1 ─────────────────────────────────────────────── */}
+            <section>
+              <SectionHeading id="phase1" icon={<Shield size={18} />} title="Phase 1 — Entry Eligibility" />
+              <div className="space-y-4">
+
+                {/* Route card */}
+                <SectionCard>
+                  <div className="flex items-center justify-between mb-3">
+                    <p className="text-[13px] font-semibold text-[#4A4540] uppercase tracking-wide">Route Determination</p>
+                    {routeBadge(phase1.route)}
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <p className="text-[11px] text-[#7A6E66] mb-0.5">Sectoral Cap</p>
+                      <p className="text-[14px] text-[#02000D] font-medium">{phase1.sectorCap}</p>
+                    </div>
+                  </div>
+                </SectionCard>
+
+                {/* Land border warning */}
+                {phase1.landBorderFlag && (
+                  <div className="bg-[#FEF3C7] border border-[#FCD34D] border-l-4 border-l-[#F59E0B] rounded-[10px] p-4 flex gap-3">
+                    <AlertTriangle size={16} className="text-[#D97706] shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-[13px] font-semibold text-[#92400E]">Press Note 3 (2020) Applies</p>
+                      <p className="text-[12px] text-[#78350F] mt-0.5 leading-relaxed">
+                        This investor's country of origin shares a land border with India. Prior Government approval is mandatory regardless of sector or deal size.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Regulator map */}
+                <SectionCard>
+                  <p className="text-[13px] font-semibold text-[#4A4540] uppercase tracking-wide mb-3">Regulator Map</p>
+                  <div className="flex flex-wrap gap-2">
+                    {ALL_REGULATORS.map(reg => {
+                      const active = phase1.regulatorMap.includes(reg);
+                      return (
+                        <span key={reg} className={`text-[12px] font-medium px-3 py-1 rounded-full border ${
+                          active
+                            ? "bg-[#07203F] text-white border-[#07203F]"
+                            : "bg-white text-[#C8BFBA] border-[#E8E0D8]"
+                        }`}>
+                          {reg}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </SectionCard>
+
+              </div>
+            </section>
+
+            {/* ── PHASE 2 ─────────────────────────────────────────────── */}
+            <section>
+              <SectionHeading id="phase2" icon={<Building2 size={18} />} title="Phase 2 — Structuring Requirements" />
+              <div className="space-y-4">
+
+                {/* Instrument analysis */}
+                <SectionCard>
+                  <p className="text-[13px] font-semibold text-[#4A4540] uppercase tracking-wide mb-3">Instrument Analysis</p>
+                  <p className="text-[14px] text-[#4A4540] leading-relaxed">{phase2.instrumentAnalysis}</p>
+                </SectionCard>
+
+                {/* Valuation requirement */}
+                <SectionCard className="border-l-4 border-l-[#A65E46]">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-[13px] font-semibold text-[#4A4540] uppercase tracking-wide mb-1.5">Valuation Requirement</p>
+                      <p className="text-[14px] text-[#4A4540] leading-relaxed">{phase2.valuationRequirement}</p>
+                    </div>
+                    <div className="shrink-0 bg-[#EBDED4] rounded-[8px] px-3 py-2 text-center">
+                      <p className="text-[22px] font-bold text-[#A65E46]">90</p>
+                      <p className="text-[10px] text-[#7A6E66] font-medium">day validity</p>
+                    </div>
+                  </div>
+                </SectionCard>
+
+                {/* Key conditions */}
+                {phase2.keyConditions.length > 0 && (
+                  <div>
+                    <p className="text-[13px] font-semibold text-[#4A4540] uppercase tracking-wide mb-2">Key Conditions</p>
+                    <div className="space-y-2">
+                      {phase2.keyConditions.map((c, i) => (
+                        <AccordionRow key={i} label={c} severity={i === 0 ? "high" : i === 1 ? "medium" : "low"}>
+                          {c}
+                        </AccordionRow>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            </section>
+
+            {/* ── PHASE 3 ─────────────────────────────────────────────── */}
+            <section>
+              <SectionHeading id="phase3" icon={<Clock size={18} />} title="Phase 3 — Compliance Timeline" />
+              <div className="space-y-4">
+
+                {/* CCI */}
+                <SectionCard>
+                  <p className="text-[13px] font-semibold text-[#4A4540] uppercase tracking-wide mb-2">CCI Assessment</p>
+                  <p className="text-[14px] text-[#4A4540] leading-relaxed">{phase3.cciAssessment}</p>
+                </SectionCard>
+
+                {/* Timeline */}
+                {phase3.timeline.length > 0 && (
+                  <SectionCard>
+                    <p className="text-[13px] font-semibold text-[#4A4540] uppercase tracking-wide mb-4">Filing Timeline</p>
+                    <div className="relative pl-5">
+                      {/* vertical line */}
+                      <div className="absolute left-[7px] top-2 bottom-2 w-[2px] bg-[#E8E0D8]" />
+                      <div className="space-y-5">
+                        {phase3.timeline.map((item, i) => (
+                          <div key={i} className="relative flex gap-4">
+                            <div className={`absolute -left-5 top-1 w-3 h-3 rounded-full border-2 shrink-0 ${
+                              item.mandatory ? "border-[#A65E46] bg-[#A65E46]" : "border-[#C8BFBA] bg-white"
+                            }`} />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2">
+                                <p className="text-[14px] font-medium text-[#02000D]">{item.label}</p>
+                                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded uppercase shrink-0 ${item.mandatory ? "bg-[#FEE2E2] text-[#991B1B]" : "bg-[#F3F4F6] text-[#6B7280]"}`}>
+                                  {item.mandatory ? "mandatory" : "optional"}
+                                </span>
+                              </div>
+                              <p className="text-[12px] text-[#A65E46] font-medium mt-0.5">{item.deadline}</p>
+                              <p className="text-[12px] text-[#7A6E66] mt-0.5">{item.authority}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </SectionCard>
+                )}
+
+              </div>
+            </section>
+
+            {/* ── PHASE 4 ─────────────────────────────────────────────── */}
+            <section>
+              <SectionHeading id="phase4" icon={<ShieldAlert size={18} />} title="Phase 4 — Risks & Next Steps" />
+              <div className="space-y-4">
+
+                {/* Key risks */}
+                {phase4.keyRisks.length > 0 && (
+                  <div>
+                    <p className="text-[13px] font-semibold text-[#4A4540] uppercase tracking-wide mb-2">Key Risks</p>
+                    <div className="space-y-2">
+                      {phase4.keyRisks.map((r, i) => (
+                        <AccordionRow key={i} label={r} severity={i === 0 ? "high" : "medium"}>
+                          {r}
+                        </AccordionRow>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Next steps */}
+                {phase4.nextSteps.length > 0 && (
+                  <SectionCard>
+                    <p className="text-[13px] font-semibold text-[#4A4540] uppercase tracking-wide mb-3">Recommended Next Steps</p>
+                    <ol className="space-y-3">
+                      {phase4.nextSteps.map((s, i) => (
+                        <li key={i} className="flex gap-3">
+                          <span className="w-6 h-6 rounded-full bg-[#07203F] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
+                          <p className="text-[14px] text-[#4A4540] leading-relaxed">{s}</p>
+                        </li>
+                      ))}
+                    </ol>
+                  </SectionCard>
+                )}
+
+                {/* Cannot determine */}
+                {phase4.cannotDetermine.length > 0 && (
+                  <div className="bg-[#F8F6F4] border border-[#E8E0D8] rounded-[12px] p-5">
+                    <div className="flex items-center gap-2 mb-3">
+                      <FileText size={15} className="text-[#7A6E66]" />
+                      <p className="text-[13px] font-semibold text-[#4A4540]">What This Analysis Cannot Determine</p>
+                    </div>
+                    <ul className="space-y-1.5">
+                      {phase4.cannotDetermine.map((d, i) => (
+                        <li key={i} className="flex gap-2 text-[13px] text-[#7A6E66]">
+                          <span className="text-[#C8BFBA] mt-0.5">—</span> {d}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Lawyer needed for */}
+                {phase4.lawyerNeededFor.length > 0 && (
+                  <div className="bg-[#07203F]/5 border border-[#07203F]/20 rounded-[12px] p-5">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Gavel size={15} className="text-[#07203F]" />
+                      <p className="text-[13px] font-semibold text-[#07203F]">What You Need a Lawyer For</p>
+                    </div>
+                    <ul className="space-y-1.5">
+                      {phase4.lawyerNeededFor.map((l, i) => (
+                        <li key={i} className="flex gap-2 text-[13px] text-[#4A4540]">
+                          <CheckCircle size={13} className="text-[#A65E46] mt-0.5 shrink-0" /> {l}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+              </div>
+            </section>
+
+            {/* ── VERIFIED LAW PARTNERS ──────────────────────────────── */}
+            <div className="bg-[#07203F] rounded-xl p-8 shadow-lg">
+              <div className="flex items-center gap-2 mb-2">
+                <Scale size={22} className="text-white" />
+                <h3 className="text-[20px] font-semibold text-white">Verified Law Partners</h3>
+              </div>
+              <p className="text-[14px] text-white/70 mb-7">
+                Need professional support to execute this transaction? Connect with our curated panel of FDI specialists who have reviewed your report.
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <PartnerCard name="Krishnamurthy & Associates" city="Mumbai" tags="FEMA, Fintech FDI" response="Responds in 4 hours" />
+                <PartnerCard name="Mehta Chambers" city="Bangalore" tags="Startup FDI, RBI Compounding" response="Responds in 2 hours" verified />
+                <PartnerCard name="Varma & Co. Regulatory Counsel" city="New Delhi" tags="DPIIT Approvals, PN3 Clearances" response="Responds in 6 hours" />
+              </div>
+              <p className="text-white/40 text-[12px] text-center mt-7">
+                Our referral fee is charged to the law partner, not to you. ASAP Intel does not provide legal advice.
+              </p>
+            </div>
+
+            <div className="h-12" />
+          </div>
+        </div>
+
+        {/* RIGHT: AI Q&A placeholder */}
+        <div className="w-[320px] shrink-0 bg-white border-l border-[#E8E0D8] flex flex-col">
+          <div className="p-5 border-b border-[#E8E0D8]">
+            <div className="flex items-center gap-2">
+              <TrendingUp size={17} className="text-[#A65E46]" />
+              <h3 className="text-[15px] font-medium text-[#02000D]">Ask about this analysis</h3>
+            </div>
+            <p className="text-[12px] text-[#7A6E66] mt-1">AI Q&A — coming next</p>
+          </div>
+          <div className="flex-1 flex items-center justify-center p-6">
+            <div className="text-center">
+              <div className="w-12 h-12 rounded-full bg-[#F4F0EC] flex items-center justify-center mx-auto mb-3">
+                <MapPin size={20} className="text-[#C8BFBA]" />
+              </div>
+              <p className="text-[13px] text-[#7A6E66]">Ask any follow-up question about your FDI scenario once your analysis loads.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}

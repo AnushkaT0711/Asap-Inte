@@ -12,6 +12,7 @@ import PricingPage from "@/pages/PricingPage";
 import PaymentPage from "@/pages/PaymentPage";
 import FullReportPage from "@/pages/FullReportPage";
 import DashboardPage from "@/pages/DashboardPage";
+import JourneyPage from "@/pages/JourneyPage";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -26,6 +27,7 @@ function Router() {
       <Route path="/pricing" component={PricingPage} />
       <Route path="/payment" component={PaymentPage} />
       <Route path="/report" component={FullReportPage} />
+      <Route path="/journey" component={JourneyPage} />
       <Route path="/dashboard" component={DashboardPage} />
       <Route component={NotFound} />
     </Switch>

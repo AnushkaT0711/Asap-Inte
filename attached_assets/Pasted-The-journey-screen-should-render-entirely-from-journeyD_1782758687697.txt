@@ -1,0 +1,43 @@
+The /journey screen should render entirely from journeyData stored in React context (the JSON returned by the Claude API from /api/generate-journey).
+
+If journeyData is null when this screen loads, show a loading spinner with "Finalizing your analysis..." text.
+
+The screen layout has three columns:
+- Left 240px: sticky phase navigator with 4 clickable items that smooth-scroll to each phase section
+- Center: scrollable journey content
+- Right 320px: AI Q&A panel (build in the next step, for now just show a placeholder)
+
+At the top: a sticky disclaimer banner with text "Preliminary Intelligence Only - This analysis is based on your inputs and does not constitute legal advice."
+
+The center content renders these sections from journeyData:
+
+HEADER CARD: shows journeyData.scenarioSummary, journeyData.overallVerdict (colored badge), journeyData.complexityScore, and journeyData.topFlags as colored chips.
+
+PHASE 1 (Entry Eligibility): from journeyData.phase1
+- Route determination card with colored badge (green for Automatic, amber for Government)
+- If phase1.landBorderFlag is true, show an amber warning banner with phase1.landBorderNote
+- Sectoral cap card showing maxAllowed vs proposed vs status
+- Regulator map as a grid of chips (applicable ones in navy, non-applicable grayed out)
+- Collapsible sources section
+- Ambiguity flags box if any exist
+
+PHASE 2 (Structuring Requirements): from journeyData.phase2
+- Instrument analysis as label-value rows
+- Valuation requirement card (show 90-day validity prominently if required)
+- Downstream investment banner if applicable
+- Key conditions as expandable accordion items with severity badges
+
+PHASE 3 (Compliance Timeline): from journeyData.phase3
+- CCI assessment card
+- Timeline rendered as a vertical list of nodes, each showing dayOffset, label, description, and status color
+- Annual obligations section
+
+PHASE 4 (Risks & Next Steps): from journeyData.phase4
+- Key risks as expandable items with severity colors
+- Next steps as a numbered list with timeframes
+- "What this analysis cannot determine" box
+- "What you need a lawyer for" box
+
+At the bottom: Verified Law Partners section (keep the existing one from the old report screen if it exists, or create 3 sample law firm cards).
+
+Use the existing design system colors: navy #07203F, terracotta #A65E46, cream #EBDED4, white cards with border #E8E0D8, border-radius 12px.
