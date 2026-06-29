@@ -28,6 +28,43 @@ export interface PlanState {
   price: number;
 }
 
+export interface JourneyTimeline {
+  label: string;
+  deadline: string;
+  authority: string;
+  mandatory: boolean;
+}
+
+export interface JourneyData {
+  scenarioSummary: string;
+  overallVerdict: 'PERMITTED' | 'CONDITIONAL' | 'RESTRICTED' | 'PROHIBITED';
+  verdictColor: 'green' | 'amber' | 'red';
+  complexityScore: 'LOW' | 'MEDIUM' | 'HIGH';
+  complexityReason: string;
+  topFlags: string[];
+  phase1: {
+    route: string;
+    sectorCap: string;
+    regulatorMap: string[];
+    landBorderFlag: boolean;
+  };
+  phase2: {
+    instrumentAnalysis: string;
+    valuationRequirement: string;
+    keyConditions: string[];
+  };
+  phase3: {
+    cciAssessment: string;
+    timeline: JourneyTimeline[];
+  };
+  phase4: {
+    keyRisks: string[];
+    nextSteps: string[];
+    cannotDetermine: string[];
+    lawyerNeededFor: string[];
+  };
+}
+
 interface AppContextType {
   wizardData: WizardData;
   setWizardData: React.Dispatch<React.SetStateAction<WizardData>>;
@@ -35,6 +72,8 @@ interface AppContextType {
   setAuth: React.Dispatch<React.SetStateAction<AuthState>>;
   selectedPlan: PlanState | null;
   setSelectedPlan: React.Dispatch<React.SetStateAction<PlanState | null>>;
+  journeyData: JourneyData | null;
+  setJourneyData: React.Dispatch<React.SetStateAction<JourneyData | null>>;
 }
 
 const defaultWizardData: WizardData = {
@@ -66,6 +105,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [wizardData, setWizardData] = useState<WizardData>(defaultWizardData);
   const [auth, setAuth] = useState<AuthState>(defaultAuth);
   const [selectedPlan, setSelectedPlan] = useState<PlanState | null>(null);
+  const [journeyData, setJourneyData] = useState<JourneyData | null>(null);
 
   return (
     <AppContext.Provider
@@ -76,6 +116,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setAuth,
         selectedPlan,
         setSelectedPlan,
+        journeyData,
+        setJourneyData,
       }}
     >
       {children}

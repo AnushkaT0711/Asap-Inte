@@ -89,7 +89,9 @@ router.post("/generate-journey", async (req, res) => {
       .map((b) => (b as { type: "text"; text: string }).text)
       .join("");
 
-    const journey = JSON.parse(rawText);
+    // Strip markdown code fences Claude occasionally adds despite instructions
+    const cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "").trim();
+    const journey = JSON.parse(cleaned);
     res.json({ journey });
   } catch (err) {
     req.log.error({ err }, "generate-journey failed");
