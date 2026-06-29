@@ -5,7 +5,7 @@ import {
   CheckCircle, Clock, Loader2, FileText, Building2,
   ShieldAlert, Gavel, Send, MessageSquare,
 } from "lucide-react";
-import { useAppContext, type JourneyData } from "../context/AppContext";
+import { useAppContext, type JourneyData, type JourneyTimeline } from "../context/AppContext";
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -72,6 +72,79 @@ function AccordionRow({ label, severity = "medium", children }: { label: string;
         </div>
       )}
     </div>
+  );
+}
+
+// ─── Compliance Timeline ─────────────────────────────────────────────────────
+
+const PULSE_STYLE = `
+@keyframes urgentPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
+  50%       { box-shadow: 0 0 0 6px rgba(239,68,68,0); }
+}
+.urgent-pulse { animation: urgentPulse 2s ease-in-out infinite; }
+`;
+
+const STATUS_COLOR: Record<string, string> = {
+  done:     "#10B981",
+  upcoming: "#3B82F6",
+  urgent:   "#EF4444",
+};
+
+function ComplianceTimeline({ items }: { items: JourneyTimeline[] }) {
+  const sorted = [...items].sort((a, b) => (a.dayOffset ?? 0) - (b.dayOffset ?? 0));
+  return (
+    <>
+      <style>{PULSE_STYLE}</style>
+      <div className="relative pl-7">
+        {/* vertical line */}
+        <div className="absolute left-[5px] top-3 bottom-3 w-[2px] bg-[#E8E0D8]" />
+
+        <div>
+          {sorted.map((item, i) => {
+            const status = (item.status ?? (item.mandatory ? "urgent" : "upcoming")) as "done" | "upcoming" | "urgent";
+            const color  = STATUS_COLOR[status] ?? "#3B82F6";
+            const isLast = i === sorted.length - 1;
+
+            return (
+              <div key={i} className={`relative ${isLast ? "" : "mb-7"}`}>
+                {/* circle on the line */}
+                <div
+                  className={`absolute -left-7 top-1.5 w-3 h-3 rounded-full shrink-0 ${status === "urgent" ? "urgent-pulse" : ""}`}
+                  style={{ backgroundColor: color, width: 12, height: 12 }}
+                />
+
+                {/* content */}
+                <div>
+                  {/* day + label row */}
+                  <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span className="text-[13px] font-bold text-[#02000D]">
+                      Day {item.dayOffset ?? "—"}
+                    </span>
+                    {status === "urgent" && (
+                      <span className="bg-[#FEE2E2] text-[#B91C1C] text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">
+                        Urgent
+                      </span>
+                    )}
+                    <span className="text-[16px] font-semibold text-[#02000D]">{item.label}</span>
+                  </div>
+
+                  {/* detail card */}
+                  <div className="rounded-[8px] p-3.5" style={{ background: "#F8F6F4" }}>
+                    <p className="text-[13px] text-[#4A4540] leading-snug">{item.deadline}</p>
+                    {item.authority && (
+                      <p className="text-[12px] text-[#7A6E66] mt-1">
+                        Authority: {item.authority}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -502,30 +575,8 @@ export default function JourneyPage() {
                 {/* Timeline */}
                 {phase3.timeline.length > 0 && (
                   <SectionCard>
-                    <p className="text-[13px] font-semibold text-[#4A4540] uppercase tracking-wide mb-4">Filing Timeline</p>
-                    <div className="relative pl-5">
-                      {/* vertical line */}
-                      <div className="absolute left-[7px] top-2 bottom-2 w-[2px] bg-[#E8E0D8]" />
-                      <div className="space-y-5">
-                        {phase3.timeline.map((item, i) => (
-                          <div key={i} className="relative flex gap-4">
-                            <div className={`absolute -left-5 top-1 w-3 h-3 rounded-full border-2 shrink-0 ${
-                              item.mandatory ? "border-[#A65E46] bg-[#A65E46]" : "border-[#C8BFBA] bg-white"
-                            }`} />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-start justify-between gap-2">
-                                <p className="text-[14px] font-medium text-[#02000D]">{item.label}</p>
-                                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded uppercase shrink-0 ${item.mandatory ? "bg-[#FEE2E2] text-[#991B1B]" : "bg-[#F3F4F6] text-[#6B7280]"}`}>
-                                  {item.mandatory ? "mandatory" : "optional"}
-                                </span>
-                              </div>
-                              <p className="text-[12px] text-[#A65E46] font-medium mt-0.5">{item.deadline}</p>
-                              <p className="text-[12px] text-[#7A6E66] mt-0.5">{item.authority}</p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+                    <p className="text-[13px] font-semibold text-[#4A4540] uppercase tracking-wide mb-6">Filing Timeline</p>
+                    <ComplianceTimeline items={phase3.timeline} />
                   </SectionCard>
                 )}
 

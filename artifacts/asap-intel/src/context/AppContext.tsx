@@ -33,6 +33,8 @@ export interface JourneyTimeline {
   deadline: string;
   authority: string;
   mandatory: boolean;
+  dayOffset: number;
+  status: 'done' | 'upcoming' | 'urgent';
 }
 
 export interface JourneyData {

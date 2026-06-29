@@ -44,7 +44,9 @@ The JSON must match this exact schema:
         "label": "string — filing/action name",
         "deadline": "string — e.g. 'Within 30 days of allotment'",
         "authority": "string — regulator",
-        "mandatory": "boolean"
+        "mandatory": "boolean",
+        "dayOffset": "number — days from closing date when this filing is due, e.g. 30",
+        "status": "string — one of: 'done', 'upcoming', 'urgent'. Use 'urgent' for deadlines ≤30 days, 'upcoming' for >30 days, 'done' for already-completed standard filings"
       }
     ]
   },
