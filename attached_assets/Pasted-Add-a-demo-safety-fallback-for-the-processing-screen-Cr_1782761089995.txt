@@ -1,0 +1,25 @@
+Add a demo safety fallback for the processing screen.
+
+Create a file called goldenPathJourney.ts (or .js) that exports a hardcoded journey JSON object. For now, use this placeholder structure - I will replace the data later with a real API response:
+
+export const goldenPathJourney = {
+  scenarioSummary: "Singapore-based PE fund investing 40% in an Indian fintech company via CCPS under the automatic route",
+  overallVerdict: "Permitted under Automatic Route with conditions",
+  verdictColor: "green",
+  complexityScore: "MEDIUM",
+  complexityReason: "Standard automatic route with RBI licensing considerations",
+  topFlags: [
+    { type: "info", text: "Automatic Route - no government approval needed" },
+    { type: "warning", text: "RBI NBFC/PA licensing may apply separately" }
+  ],
+  phase1: { title: "Entry Eligibility", summary: "Investment is eligible under the automatic route.", route: "Automatic", routeColor: "green", routeExplanation: "100% FDI is permitted under automatic route for IT/Fintech.", landBorderFlag: false, landBorderNote: null, sectorCap: { maxAllowed: "100%", proposed: "40%", status: "Within Cap", statusColor: "green", notes: "Well within the 100% automatic route cap." }, regulatorMap: [{ name: "DPIIT", role: "FDI policy governance", applicable: true }, { name: "RBI", role: "FEMA compliance and NBFC licensing", applicable: true }, { name: "SEBI", role: "Not directly applicable for this structure", applicable: false }, { name: "CCI", role: "Merger control threshold check", applicable: true }], sources: ["DPIIT Consolidated FDI Policy 2020, Para 5.2.1"], ambiguityFlags: [] },
+  phase2: { title: "Structuring Requirements", summary: "CCPS is FEMA-eligible.", instrumentAnalysis: { chosenInstrument: "CCPS", femaClassification: "Capital instrument under FEMA NDI Rules", pricingRule: "At or above Fair Market Value", validityNote: "Conversion price locked at issuance" }, valuationRequirement: { required: true, certifiedBy: "SEBI-registered Merchant Banker or CA", methodology: "DCF or comparable", validityDays: 90, note: "Certificate must be valid on allotment date" }, downstreamApplicable: false, downstreamNote: null, keyConditions: [{ title: "Pricing compliance", severity: "required", detail: "Shares must be priced at or above FMV per FEMA guidelines" }], sources: ["FEMA NDI Rules 2019, Rule 9"], ambiguityFlags: [] },
+  phase3: { title: "Compliance Timeline", summary: "Standard filing obligations apply.", cciAssessment: { applicable: true, verdict: "Below Threshold", verdictColor: "green", explanation: "Deal value below CCI threshold" }, timeline: [{ label: "Funds Received", dayOffset: 0, description: "Capital remitted to Indian AD bank", status: "done" }, { label: "FC-GPR Filing", dayOffset: 30, description: "File on RBI FIRMS portal within 30 days of allotment", status: "urgent" }, { label: "PAS-3 Filing", dayOffset: 30, description: "Return of allotment to MCA", status: "upcoming" }, { label: "Share Certificate", dayOffset: 60, description: "Issue formal certificate", status: "upcoming" }, { label: "Allotment Backstop", dayOffset: 180, description: "FEMA 180-day window", status: "upcoming" }], sources: ["FEMA NDI Rules 2019"], ambiguityFlags: [] },
+  phase4: { title: "Risks & Next Steps", summary: "Proceed with standard precautions.", keyRisks: [{ risk: "FC-GPR deadline miss", severity: "high" }, { risk: "Valuation certificate expiry", severity: "medium" }], nextSteps: [{ step: "Engage Indian corporate law firm", timeframe: "Immediately" }, { step: "Obtain valuation certificate", timeframe: "Before allotment" }, { step: "Prepare FC-GPR documents", timeframe: "Within 15 days of allotment" }], cannotDetermine: ["Whether specific fintech activity requires PA licence"], lawyerNeededFor: ["RBI licensing assessment", "Final FEMA compliance review"], sources: [], ambiguityFlags: [] }
+};
+
+On the processing screen, when the API call fails, show TWO buttons instead of just a Retry button:
+1. "Retry" - re-fires the API call (existing behavior)
+2. "Load Demo Journey" - imports goldenPathJourney, sets it as journeyData in context, and navigates to /journey
+
+This ensures a live demo is never blocked by an API timeout or error.

@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { Shield, CheckCircle, Loader2, AlertTriangle } from "lucide-react";
 import { useAppContext } from "../context/AppContext";
+import { goldenPathJourney } from "@/lib/goldenPathJourney";
 
 const tasks = [
   { id: 1, text: "Verifying investment parameters...", duration: 700 },
@@ -99,12 +100,23 @@ export default function ProcessingPage() {
         <p className="text-[14px] text-[#7A6E66] text-center max-w-xs">
           There was a problem reaching the analysis engine. Please check your connection and try again.
         </p>
-        <button
-          onClick={callApi}
-          className="mt-2 px-6 py-2.5 bg-[#A65E46] text-white text-[14px] font-medium rounded-lg hover:bg-[#8F4F3A] transition-colors"
-        >
-          Retry
-        </button>
+        <div className="flex items-center gap-3 mt-2">
+          <button
+            onClick={callApi}
+            className="px-6 py-2.5 bg-[#A65E46] text-white text-[14px] font-medium rounded-lg hover:bg-[#8F4F3A] transition-colors"
+          >
+            Retry
+          </button>
+          <button
+            onClick={() => {
+              setJourneyData(goldenPathJourney);
+              setLocation("/journey");
+            }}
+            className="px-6 py-2.5 bg-[#07203F] text-white text-[14px] font-medium rounded-lg hover:bg-[#0A2F5A] transition-colors"
+          >
+            Load Demo Journey
+          </button>
+        </div>
       </div>
     );
   }
