@@ -1,0 +1,60 @@
+I need to add an Express backend to this React project. Do these exact steps:
+
+1. Install these packages: @anthropic-ai/sdk express cors concurrently
+
+2. Create a file called regulatoryFacts.js in the project root with this exact content:
+
+module.exports = {
+  cciDealValueThreshold: {
+    amountINRCr: 2000,
+    approxUSD: "240M",
+    note: "Deal Value Threshold under CCI (Combinations) Regulations, effective September 2024."
+  },
+  fcGPR: { deadlineDays: 30, from: "date of share allotment", filedOn: "RBI FIRMS portal" },
+  allotmentBackstop: {
+    deadlineDays: 180,
+    from: "date funds are received in India",
+    note: "FEMA NDI Rules 2019"
+  },
+  flaAnnualReturn: {
+    dueDate: "July 15", frequency: "annual",
+    note: "Foreign Liabilities and Assets return on RBI FIRMS."
+  },
+  valuationCertificate: {
+    validityDays: 90,
+    certifiedBy: "SEBI-registered merchant banker or Chartered Accountant"
+  },
+  pressNote3LandBorderCountries: ["China", "Pakistan", "Bangladesh", "Nepal", "Bhutan", "Myanmar", "Afghanistan"],
+  pressNote2_2026Exception: {
+    note: "Press Note 2 (2026 Series) introduced a beneficial-ownership and non-control exception to PN3 (2020). Whether a specific investor qualifies depends on beneficial ownership structure and must be flagged as requiring case-specific legal review."
+  }
+};
+
+3. Create server.js in the project root. It should:
+   - Use Express with cors and express.json
+   - Read ANTHROPIC_API_KEY from process.env (it is already in Replit Secrets)
+   - Use the @anthropic-ai/sdk package
+   - Use model "claude-sonnet-4-6"
+   - Have two POST endpoints: /api/generate-journey and /api/chat
+   - Import regulatoryFacts.js and inject it as ground truth into the Claude system prompt
+   - Listen on port 3001
+
+For /api/generate-journey:
+   - Receive wizardData in the request body
+   - System prompt tells Claude it is ASAPIntel, an FDI regulatory intelligence engine for India
+   - Include the regulatory facts as ground truth
+   - Tell Claude to return ONLY valid JSON matching a journey schema with: scenarioSummary, overallVerdict, verdictColor, complexityScore, complexityReason, topFlags, phase1 (entry eligibility with route, sectorCap, regulatorMap, landBorderFlag), phase2 (structuring with instrumentAnalysis, valuationRequirement, keyConditions), phase3 (compliance timeline with cciAssessment and timeline array), phase4 (risks with keyRisks, nextSteps, cannotDetermine, lawyerNeededFor)
+   - Parse the JSON response and return it
+
+For /api/chat:
+   - Receive question, journeyContext, and chatHistory in the body
+   - System prompt tells Claude it is answering follow-ups about a specific FDI scenario
+   - Include the journey context
+   - Return the answer text
+
+4. In package.json:
+   - Add "proxy": "http://localhost:3001"
+   - Add a script "start:all": "concurrently \"npm run dev\" \"node server.js\""
+   - Make sure the Replit run command starts both servers
+
+Do NOT modify any React frontend files yet. Just set up the backend.
