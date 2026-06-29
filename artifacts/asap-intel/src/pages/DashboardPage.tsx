@@ -1,11 +1,11 @@
 import { Redirect, useLocation, Link } from "wouter";
 import { useAppContext } from "@/context/AppContext";
-import { Shield, LayoutDashboard, FileText, CalendarDays, Bell, Scale, Settings } from "lucide-react";
+import { Shield, LayoutDashboard, FileText, CalendarDays, Bell, Scale, Settings, Code } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { buildDealSummary } from "@/lib/dealSummary";
 
 export default function DashboardPage() {
-  const { auth, wizardData } = useAppContext();
+  const { auth, wizardData, subscription } = useAppContext();
   const dealSummary = buildDealSummary(wizardData);
   const [, setLocation] = useLocation();
 
@@ -46,6 +46,9 @@ export default function DashboardPage() {
           <NavItem icon={Bell} text="Regulatory Alerts" />
           <NavItem icon={Scale} text="Verified Law Partners" />
           <NavItem icon={Settings} text="Settings" />
+          {subscription === "all_access" && (
+            <NavItem icon={Code} text="Developer" href="/dashboard/developer" />
+          )}
         </nav>
 
         <div className="p-6 border-t border-white/10 mt-auto">
@@ -217,15 +220,15 @@ export default function DashboardPage() {
   );
 }
 
-function NavItem({ icon: Icon, text, active }: { icon: any, text: string, active?: boolean }) {
-  return (
-    <button className={`w-full flex items-center gap-3 px-5 py-2 rounded-lg text-[14px] font-medium transition-colors ${
-      active 
-        ? 'bg-white/12 text-white' 
-        : 'text-white/65 hover:bg-white/5 hover:text-white'
+function NavItem({ icon: Icon, text, active, href }: { icon: any; text: string; active?: boolean; href?: string }) {
+  const inner = (
+    <span className={`w-full flex items-center gap-3 px-5 py-2 rounded-lg text-[14px] font-medium transition-colors ${
+      active ? "bg-white/12 text-white" : "text-white/65 hover:bg-white/5 hover:text-white"
     }`}>
       <Icon size={18} />
       {text}
-    </button>
+    </span>
   );
+  if (href) return <Link href={href}>{inner}</Link>;
+  return <button className="w-full text-left">{inner}</button>;
 }

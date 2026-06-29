@@ -12,6 +12,7 @@ import PricingPage from "@/pages/PricingPage";
 import PaymentPage from "@/pages/PaymentPage";
 import FullReportPage from "@/pages/FullReportPage";
 import DashboardPage from "@/pages/DashboardPage";
+import DeveloperPage from "@/pages/DeveloperPage";
 import JourneyPage from "@/pages/JourneyPage";
 import NotFound from "@/pages/not-found";
 
@@ -29,6 +30,7 @@ function Router() {
       <Route path="/report" component={FullReportPage} />
       <Route path="/journey" component={JourneyPage} />
       <Route path="/dashboard" component={DashboardPage} />
+      <Route path="/dashboard/developer" component={DeveloperPage} />
       <Route component={NotFound} />
     </Switch>
   );

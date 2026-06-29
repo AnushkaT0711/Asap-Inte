@@ -1,0 +1,39 @@
+Update the dashboard screen. Keep the sidebar layout and main content area. Make these changes:
+
+SIDEBAR:
+- Wordmark should say "ASAPIntel" (one word).
+- User plan label should show the subscription tier (e.g., "Free Plan" or "Dashboard" or "All Access"). If no subscription system exists, show "FDI Intelligence Platform".
+- Sidebar bottom: replace any "reports used / Buy More" text with plan-aware text. If free tier: "1 of 2 journeys used" + "Upgrade" link to /pricing. If paid: show plan name.
+- Add "Developer" nav item (link to /dashboard/developer). If subscription system exists, show this only for all_access tier.
+- Remove "Settings" nav item if it exists.
+
+NAV ITEMS should be: Overview | My Journeys | Compliance Calendar | Regulatory Alerts | Verified Law Partners | Developer (conditional)
+
+STATS ROW - update the 4 stat cards:
+  Card 1: "2" / "Analyses This Month" / "Latest: 4 hours ago" / border-left 3px #A65E46
+  Card 2: "3" / "Upcoming Filing Deadlines" / "Next: FC-GPR in 22 days" / border-left 3px #EF4444
+  Card 3: "1" / "Regulatory Updates" / "Press Note 2 (2026) issued" / border-left 3px #10B981
+  Card 4: "2" / "Active Investments Tracked" / "India portfolio" / border-left 3px #07203F
+
+RECENT TABLE:
+  Header: "Recent FDI Analyses" + "New Analysis +" button (#A65E46, links to /assess)
+  Columns: Date | Reference | Scenario | Complexity | Route | Action
+  Remove "Report Type" and "Status" columns if they exist.
+  Row 1: 14 Jun 2026 | ASAP-2026-0847 | "Singapore PE Fund - Fintech - 40% CCPS" | amber badge "HIGH" | green badge "Automatic" | "View Journey" link
+  Row 2: 28 May 2026 | ASAP-2026-0831 | "US VC Fund - SaaS - 25% Equity" | green badge "MEDIUM" | green badge "Automatic" | "View Journey" link
+
+COMPLIANCE CALENDAR:
+  Header: calendar icon + "Upcoming Filing Obligations" + sub "Based on your active analyses." 13px #7A6E66
+  4 rows:
+  - Red border-left: "FC-GPR Filing - ASAP-2026-0847" / "Due 30 Jun 2026" / red badge "22 days URGENT"
+  - Amber border-left: "PAS-3 Return of Allotment - ASAP-2026-0847" / "Due 30 Jun 2026"
+  - Green border-left: "FLA Annual Return" / "Due 15 Jul 2026" / green badge "37 days"
+  - Gray border-left: "FC-TRS - ASAP-2026-0831" / "Completed 28 May 2026" / green checkmark
+
+ADD NEW SECTION below calendar - REGULATORY ALERTS:
+  White card with Bell icon + "Recent Regulatory Updates" H3
+  Row 1: Blue "NEW" chip + "Press Note 2 (2026 Series) - DPIIT modified land-border investment rules effective March 2026. Automatic route now available for land-border country investors meeting PMLA beneficial ownership threshold." + "Mar 2026" right-aligned
+  Row 2: Amber "UPDATE" chip + "RBI FIRMS portal updated - bulk CSV upload for FC-GPR multi-investor allotments now available. 30-day filing deadline per allotment date unchanged." + "Jul 2025" right-aligned
+
+Replace every "report" with "analysis" or "journey" in all user-facing text on the dashboard.
+Replace "Asap Intel" with "ASAPIntel" everywhere.
