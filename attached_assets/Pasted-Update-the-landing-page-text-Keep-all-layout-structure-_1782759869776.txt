@@ -1,0 +1,51 @@
+Update the landing page text. Keep all layout, structure, animations, navbar, hero, stats, how-it-works, and footer exactly as they are. Change ONLY these text elements:
+
+HERO H1:
+  Change to: "Understand Your FDI Position" on line 1, "Before You Call a Lawyer." on line 2.
+  The words "Before You Call a Lawyer." should be colored #D9AA90, same styling as before.
+
+HERO SUBHEADLINE:
+  Change to: "India's FDI framework spans FEMA, DPIIT, RBI, SEBI, CCI and sector regulators with no unified interface. ASAPIntel reasons across all of them and gives you a structured preliminary picture of your investment in under 5 minutes."
+
+HERO CTA BUTTONS:
+  Button 1: "Start Your Assessment" (keep unchanged)
+  Button 2: Change to "How It Works" with a down arrow, ghost-white style, scrolls to the How It Works section.
+  REMOVE any "View Sample Report" button if it exists.
+
+HERO TRUST COPY (small text below buttons):
+  Change to: "Reasoned against: DPIIT FDI Policy 2020 · RBI Master Directions · FEMA NDI Rules 2019 · CCI Regulations 2024"
+
+NAVBAR CENTER LINKS:
+  Change to: "How It Works" | "For Law Firms" | "Pricing"
+  Remove any "Pricing" link only if there is no /pricing page. If /pricing exists, keep it.
+
+STATS ROW:
+  Card 1: "USD 81B" / "FDI into India FY2024-25 (DPIIT)"
+  Card 2: "Under 5 min" / "Average Analysis Time"
+  Card 3: "6+" / "Regulatory Bodies Cross-Referenced"
+  Card 4: "FEMA + DPIIT + RBI + SEBI + CCI + Sector" / "Regulators Covered"
+  Add below the stats row, centered, 11px color #7A6E66: "Source: DPIIT FDI Fact Sheet FY2024-25, PIB Release"
+
+HOW IT WORKS - Step 3:
+  Change title to: "Walk Through Your FDI Journey"
+  Change description to: "Four interactive phases: entry eligibility, structuring, compliance timeline, next steps. Not a PDF - a living analysis specific to your deal."
+
+HOW IT WORKS - Step 4:
+  Change title to: "Make an Informed Decision"
+  Change description to: "Know your route, your flags, your filing obligations, and exactly what you need a lawyer for, before you spend a rupee on legal fees."
+
+BOTTOM CTA SECTION:
+  Change H2 to: "Know your FDI position before you make the call."
+  Change sub text to: "Preliminary regulatory intelligence in under 5 minutes. Not legal advice. The starting point for a smarter conversation with your lawyer."
+
+ADD a new section between How It Works and the bottom CTA - PAIN POINT CARDS:
+  Background #EBDED4, padding 80px top/bottom.
+  H2 centered: "The problem ASAPIntel solves."
+  Three white cards in a row (border-radius 12px, padding 32px each):
+    Card 1: AlertTriangle icon (28px, #EF4444) + H3 "4 to 8 Weeks" + body "The time a foreign investor waits for preliminary feasibility answers from cross-border legal counsel - before any substantive work begins."
+    Card 2: DollarSign icon (28px, #F59E0B) + H3 "INR 1L to 5L" + body "The cost of preliminary entry-route research through Tier 1 or Big Four advisory before the investor has committed to anything."
+    Card 3: Layers icon (28px, #07203F) + H3 "6+ Regulators" + body "FEMA, DPIIT, RBI, SEBI, CCI, and sector-specific bodies with no unified interface and no consolidated answer."
+  Below the three cards, centered, 14px #7A6E66: "ASAPIntel eliminates the assembly cost. The judgment stays with your lawyers. We get you there faster."
+
+Replace every instance of "Asap Intel" or "FDI Compass" with "ASAPIntel" (one word) across the entire landing page.
+Replace every instance of "report" in user-facing text with "analysis" or "journey".

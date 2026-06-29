@@ -26,9 +26,10 @@ export function Navbar() {
           <Shield size={22} className="text-[#A65E46]" />
           <span className="text-white font-semibold text-[18px]">ASAP Intel</span>
         </Link>
-        
+
         <div className="hidden md:flex items-center gap-8">
           <a href="/#how-it-works" className="text-white text-[14px] opacity-85 hover:opacity-100 transition-opacity" data-testid="nav-how-it-works">How It Works</a>
+          <a href="#" className="text-white text-[14px] opacity-85 hover:opacity-100 transition-opacity" data-testid="nav-for-law-firms">For Law Firms</a>
           <Link href="/pricing" className="text-white text-[14px] opacity-85 hover:opacity-100 transition-opacity" data-testid="nav-pricing">Pricing</Link>
         </div>
 
