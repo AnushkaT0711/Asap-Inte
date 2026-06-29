@@ -204,7 +204,7 @@ export default function DeveloperPage() {
       <div className="w-[240px] fixed inset-y-0 left-0 bg-[#07203F] flex flex-col z-10">
         <div className="p-6 flex items-center gap-2">
           <Shield size={24} className="text-[#A65E46]" />
-          <span className="text-white font-semibold text-[18px]">ASAP Intel</span>
+          <span className="text-white font-semibold text-[18px]">ASAPIntel</span>
         </div>
 
         <div className="px-6 mb-6">
@@ -223,7 +223,7 @@ export default function DeveloperPage() {
 
         <nav className="flex-1 px-4 space-y-1">
           <NavItem icon={LayoutDashboard} text="Dashboard" href="/dashboard" />
-          <NavItem icon={FileText} text="My Reports" />
+          <NavItem icon={FileText} text="My Journeys" />
           <NavItem icon={CalendarDays} text="Compliance Calendar" />
           <NavItem icon={Bell} text="Regulatory Alerts" />
           <NavItem icon={Scale} text="Verified Law Partners" />

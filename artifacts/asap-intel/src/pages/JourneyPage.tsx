@@ -442,7 +442,7 @@ export default function JourneyPage() {
       <div className="min-h-[100dvh] bg-[#F4F0EC] flex flex-col items-center justify-center gap-4">
         <div className="flex items-center gap-2 mb-6">
           <Shield size={28} className="text-[#A65E46]" />
-          <span className="text-[#07203F] font-semibold text-lg">ASAP Intel</span>
+          <span className="text-[#07203F] font-semibold text-lg">ASAPIntel</span>
         </div>
         <Loader2 size={32} className="text-[#A65E46] animate-spin" />
         <p className="text-[15px] text-[#4A4540]">Finalizing your analysis...</p>
@@ -464,7 +464,7 @@ export default function JourneyPage() {
       {/* Navbar row */}
       <div className="bg-white border-b border-[#E8E0D8] px-6 py-3 flex items-center gap-2 shrink-0 z-20">
         <Shield size={22} className="text-[#A65E46]" />
-        <span className="text-[#07203F] font-semibold">ASAP Intel</span>
+        <span className="text-[#07203F] font-semibold">ASAPIntel</span>
         <ChevronRight size={14} className="text-[#C8BFBA] mx-1" />
         <span className="text-[13px] text-[#7A6E66]">FDI Compliance Journey</span>
       </div>
@@ -541,7 +541,7 @@ export default function JourneyPage() {
                     <div>
                       <p className="text-[13px] font-semibold text-[#92400E]">Press Note 3 (2020) Applies</p>
                       <p className="text-[12px] text-[#78350F] mt-0.5 leading-relaxed">
-                        This investor's country of origin shares a land border with India. Prior Government approval is mandatory regardless of sector or deal size.
+                        This investor's country of origin shares a land border with India. Prior Government approval is required unless the investor meets the beneficial ownership and non-control criteria introduced under Press Note 2 (2026 Series). Both scenarios are fully assessed in this analysis.
                       </p>
                     </div>
                   </div>
@@ -711,7 +711,7 @@ export default function JourneyPage() {
                 <h3 className="text-[20px] font-semibold text-white">Verified Law Partners</h3>
               </div>
               <p className="text-[14px] text-white/70 mb-7">
-                Need professional support to execute this transaction? Connect with our curated panel of FDI specialists who have reviewed your report.
+                Need professional support to execute this transaction? Connect with our curated panel of FDI specialists who have reviewed your journey.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <PartnerCard name="Krishnamurthy & Associates" city="Mumbai" tags="FEMA, Fintech FDI" response="Responds in 4 hours" />
@@ -719,7 +719,7 @@ export default function JourneyPage() {
                 <PartnerCard name="Varma & Co. Regulatory Counsel" city="New Delhi" tags="DPIIT Approvals, PN3 Clearances" response="Responds in 6 hours" />
               </div>
               <p className="text-white/40 text-[12px] text-center mt-7">
-                Our referral fee is charged to the law partner, not to you. ASAP Intel does not provide legal advice.
+                Our referral fee is charged to the law partner, not to you. ASAPIntel does not provide legal advice.
               </p>
             </div>
 

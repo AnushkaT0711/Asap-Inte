@@ -32,7 +32,7 @@ export default function ReportPreviewPage() {
       <div className="sticky top-0 z-40 bg-[#FEF9F0] border-b border-[#D9AA90] py-2.5 px-6 flex items-center gap-2 w-full justify-center text-center">
         <AlertCircle size={14} className="text-[#A65E46] shrink-0" />
         <span className="text-[12px] text-[#5C4A3A]">
-          Preliminary Information Only — This report is based solely on user-provided inputs and does not constitute legal advice in any form or manner. Consult a qualified legal practitioner before making any decisions.
+          Preliminary Intelligence Only — This analysis is based solely on user-provided inputs and does not constitute legal advice in any form or manner. Consult a qualified legal practitioner before making any decisions.
         </span>
       </div>
 
@@ -41,7 +41,7 @@ export default function ReportPreviewPage() {
         {/* Header Card */}
         <div className="bg-white border border-[#E8E0D8] rounded-xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h2 className="text-[#02000D] text-[24px] font-semibold">FDI Assessment Report</h2>
+            <h2 className="text-[#02000D] text-[24px] font-semibold">FDI Assessment</h2>
             <p className="text-[#7A6E66] text-[13px] mt-1">Reference ASAP-2026-0847 &middot; Generated {todayStr}</p>
           </div>
           <div className="bg-[#EBDED4] rounded-lg px-3.5 py-1.5 text-[13px] text-[#3D3630] font-medium">
@@ -139,7 +139,7 @@ export default function ReportPreviewPage() {
             </div>
             <h3 className="text-[20px] font-semibold text-[#02000D]">Unlock Your Complete FDI Analysis</h3>
             <p className="text-[15px] text-[#7A6E66] max-w-[380px] mt-2 leading-relaxed">
-              Access the full 12-point compliance report including sectoral cap analysis, FEMA filing obligations, CCI assessment, and source citations.
+              Access the full 12-point compliance analysis including sectoral cap analysis, FEMA filing obligations, CCI assessment, and source citations.
             </p>
             
             <div className="mt-5 space-y-2 text-left">
@@ -153,7 +153,7 @@ export default function ReportPreviewPage() {
                 <CheckCircle size={16} className="text-[#10B981]" /> Source citations for every regulatory finding
               </div>
               <div className="flex items-center gap-2 text-[14px] text-[#3D3630]">
-                <CheckCircle size={16} className="text-[#10B981]" /> AI-powered Q&A on your specific report
+                <CheckCircle size={16} className="text-[#10B981]" /> AI-powered Q&A on your specific analysis
               </div>
             </div>
 
@@ -182,10 +182,10 @@ export default function ReportPreviewPage() {
           <DialogHeader className="flex flex-col items-center pb-2">
             <div className="flex items-center gap-2 mb-2">
               <Shield size={24} className="text-[#A65E46]" />
-              <span className="text-[#07203F] font-bold text-[18px]">ASAP Intel</span>
+              <span className="text-[#07203F] font-bold text-[18px]">ASAPIntel</span>
             </div>
             <DialogTitle className="text-[24px] font-semibold text-[#02000D] mt-2">Create your account</DialogTitle>
-            <p className="text-[14px] text-[#7A6E66] text-center mt-1">Your report is ready. Sign-up takes under 30 seconds.</p>
+            <p className="text-[14px] text-[#7A6E66] text-center mt-1">Your analysis is ready. Sign-up takes under 30 seconds.</p>
           </DialogHeader>
 
           <div className="space-y-4">
@@ -203,7 +203,7 @@ export default function ReportPreviewPage() {
               onClick={handleSignUp}
               className="w-full bg-[#A65E46] text-white hover:bg-[#8B4F3B] h-11"
             >
-              Create Account & Unlock Report &rarr;
+              Create Account & Unlock Analysis &rarr;
             </Button>
 
             <div className="relative flex items-center py-2">

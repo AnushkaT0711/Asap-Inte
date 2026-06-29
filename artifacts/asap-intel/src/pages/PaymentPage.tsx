@@ -28,7 +28,7 @@ export default function PaymentPage() {
       setIsProcessing(false);
       setIsSuccess(true);
       setTimeout(() => {
-        setLocation("/report");
+        setLocation("/journey");
       }, 1000);
     }, 2000);
   };
@@ -40,7 +40,7 @@ export default function PaymentPage() {
         {/* LEFT: Payment Form */}
         <div className="lg:col-span-3 bg-white border border-[#E8E0D8] rounded-2xl p-8">
           <h2 className="text-[#02000D] text-[24px] font-semibold mb-2">Complete your purchase</h2>
-          <p className="text-[#7A6E66] text-[15px] mb-8">Secure payment. Report delivered instantly after payment.</p>
+          <p className="text-[#7A6E66] text-[15px] mb-8">Secure payment. Analysis delivered instantly after payment.</p>
 
           <div className="space-y-5">
             <div className="space-y-2">
@@ -72,7 +72,7 @@ export default function PaymentPage() {
             <div className="flex items-center space-x-2 pt-2">
               <Checkbox id="save-card" className="data-[state=checked]:bg-[#07203F] data-[state=checked]:border-[#07203F]" />
               <label htmlFor="save-card" className="text-sm text-[#3D3630] cursor-pointer">
-                Save payment details for future reports
+                Save payment details for future analyses
               </label>
             </div>
 
@@ -97,6 +97,9 @@ export default function PaymentPage() {
               <Lock size={12} />
               <span>Secured by Razorpay &middot; PCI DSS Compliant &middot; 256-bit SSL</span>
             </div>
+            <p className="text-center text-[11px] text-[#7A6E66] mt-3 italic">
+              Demo Mode — no real payment is processed in this prototype.
+            </p>
           </div>
         </div>
 
@@ -136,7 +139,7 @@ export default function PaymentPage() {
             <div className="text-right text-[12px] text-[#7A6E66] mb-6">Inclusive of all taxes</div>
 
             <div className="bg-[#F8F6F4] rounded-lg p-3 text-[13px] text-[#7A6E66] text-center border border-[#E8E0D8]">
-              Billed once. Report valid 90 days.
+              Billed once. Analysis valid 90 days.
             </div>
           </div>
         </div>

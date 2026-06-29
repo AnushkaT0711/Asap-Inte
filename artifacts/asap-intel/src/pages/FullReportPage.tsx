@@ -35,7 +35,7 @@ export default function FullReportPage() {
     
     // Simulate AI response
     setTimeout(() => {
-      let reply = "Based on FEMA regulations, you must comply with the conditions stated in Section 3 of this report.";
+      let reply = "Based on FEMA regulations, you must comply with the conditions stated in Section 3 of this analysis.";
       if (question.includes("increase ownership")) {
         reply = "Under the Automatic Route for IT/Fintech, you can increase ownership up to 100% without government approval, provided the target company does not engage in regulated payment aggregation activities.";
       } else if (question.includes("CCPS pricing")) {
@@ -50,14 +50,14 @@ export default function FullReportPage() {
     setMessages(prev => [...prev, { role: 'user', text: chatInput }]);
     setChatInput("");
     setTimeout(() => {
-      setMessages(prev => [...prev, { role: 'ai', text: "I can help clarify specific conditions in the report. Please note I cannot provide legal advice, only regulatory intelligence based on the documents cited." }]);
+      setMessages(prev => [...prev, { role: 'ai', text: "I can help clarify specific conditions in this analysis. Please note I cannot provide legal advice, only regulatory intelligence based on the documents cited." }]);
     }, 1000);
   };
 
   const handleShareSubmit = () => {
     setIsShareModalOpen(false);
     toast({
-      title: "Report shared",
+      title: "Analysis shared",
       description: "Mehta Chambers will contact you within 2 hours.",
       duration: 5000,
     });
@@ -89,7 +89,7 @@ export default function FullReportPage() {
       <div className="flex flex-1 overflow-hidden h-[calc(100vh-41px)]">
         {/* Left Sidebar */}
         <div className="w-[220px] bg-white border-r border-[#E8E0D8] p-5 shrink-0 overflow-y-auto">
-          <div className="text-[10px] uppercase text-[#7A6E66] font-semibold tracking-wider mb-4">REPORT SECTIONS</div>
+          <div className="text-[10px] uppercase text-[#7A6E66] font-semibold tracking-wider mb-4">ANALYSIS SECTIONS</div>
           
           <nav className="space-y-1">
             <NavItem dotColor="#10B981" text="Route Determination" onClick={() => scrollToSection("sec-1")} />
@@ -115,7 +115,7 @@ export default function FullReportPage() {
             <div className="bg-white border border-[#E8E0D8] rounded-xl p-6">
               <div className="flex justify-between items-start">
                 <div>
-                  <h2 className="text-[#02000D] text-[24px] font-semibold">FDI Assessment Report</h2>
+                  <h2 className="text-[#02000D] text-[24px] font-semibold">FDI Assessment</h2>
                   <p className="text-[#7A6E66] text-[13px] mt-1">ASAP-2026-0847 &middot; {todayStr}</p>
                 </div>
                 <div className="flex gap-2">
@@ -232,10 +232,10 @@ export default function FullReportPage() {
                 </AccordionItem>
                 <AccordionItem value="item-2">
                   <AccordionTrigger className="text-[14px] font-medium text-[#02000D] hover:no-underline">
-                    <span className="flex items-center gap-2"><span className="text-[#F59E0B]">⚠</span> 60-Day Allotment Rule</span>
+                    <span className="flex items-center gap-2"><span className="text-[#F59E0B]">⚠</span> 180-Day Allotment Rule</span>
                   </AccordionTrigger>
                   <AccordionContent className="text-[13px] text-[#3D3630] leading-relaxed bg-[#F8F6F4] p-4 rounded-md">
-                    Investment funds received from overseas must result in share allotment within 60 calendar days of receipt. Unallotted funds after 60 days must be returned.
+                    Investment funds received from overseas must result in share allotment within 180 calendar days of receipt. Unallotted funds after 180 days must be returned.
                   </AccordionContent>
                 </AccordionItem>
                 <AccordionItem value="item-3">
@@ -331,50 +331,6 @@ export default function FullReportPage() {
               </Accordion>
             </div>
 
-            {/* Sec 7 Verified Partners */}
-            <div className="bg-[#07203F] rounded-xl p-8 mt-10 shadow-lg">
-              <div className="flex items-center gap-2 mb-2">
-                <Scale size={24} className="text-white" />
-                <h3 className="text-[20px] font-semibold text-white">Verified Law Partners</h3>
-              </div>
-              <p className="text-[14px] text-white/72 mb-8">
-                Need professional support to execute this transaction? Connect with our curated panel of FDI specialists who have reviewed your report.
-              </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <PartnerCard 
-                  name="Krishnamurthy & Associates" 
-                  city="Mumbai" 
-                  tags="FEMA, Fintech FDI" 
-                  response="Responds in 4 hours" 
-                />
-                <PartnerCard 
-                  name="Mehta Chambers" 
-                  city="Bangalore" 
-                  tags="Startup FDI, RBI Compounding" 
-                  response="Responds in 2 hours" 
-                  verified 
-                />
-                <PartnerCard 
-                  name="Varma & Co. Regulatory Counsel" 
-                  city="New Delhi" 
-                  tags="DPIIT Approvals, PN3 Clearances" 
-                  response="Responds in 6 hours" 
-                />
-              </div>
-
-              <div className="mt-8 flex flex-col items-center">
-                <button 
-                  onClick={() => setIsShareModalOpen(true)}
-                  className="bg-white text-[#07203F] hover:bg-gray-100 px-6 py-3 rounded-lg text-[14px] font-medium transition-colors inline-flex items-center gap-2"
-                >
-                  Share this report with a selected partner &rarr;
-                </button>
-                <p className="text-white/40 text-[12px] text-center mt-4">
-                  Our referral fee is charged to the law partner, not to you. ASAP Intel does not provide legal advice.
-                </p>
-              </div>
-            </div>
 
           </div>
         </div>
@@ -384,7 +340,7 @@ export default function FullReportPage() {
           <div className="p-5 border-b border-[#E8E0D8]">
             <div className="flex items-center gap-2">
               <MessageSquare size={18} className="text-[#A65E46]" />
-              <h3 className="text-[16px] font-medium text-[#02000D]">Ask about this report</h3>
+              <h3 className="text-[16px] font-medium text-[#02000D]">Ask about this analysis</h3>
             </div>
           </div>
           
@@ -422,7 +378,7 @@ export default function FullReportPage() {
                 value={chatInput}
                 onChange={e => setChatInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleSendChat()}
-                placeholder="Ask a question about this report..." 
+                placeholder="Ask a question about this analysis..." 
                 className="pr-10 text-[13px]"
               />
               <button 
@@ -439,7 +395,7 @@ export default function FullReportPage() {
       <Dialog open={isShareModalOpen} onOpenChange={setIsShareModalOpen}>
         <DialogContent className="max-w-[400px]">
           <DialogHeader>
-            <DialogTitle>Share Report with Partner</DialogTitle>
+            <DialogTitle>Share Analysis with Partner</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 mt-2">
             <div>
@@ -458,7 +414,7 @@ export default function FullReportPage() {
               <Textarea placeholder="Add a note (optional)" className="h-24 resize-none" />
             </div>
             <Button onClick={handleShareSubmit} className="w-full bg-[#A65E46] hover:bg-[#8B4F3B]">
-              Send Report
+              Send Analysis
             </Button>
           </div>
         </DialogContent>

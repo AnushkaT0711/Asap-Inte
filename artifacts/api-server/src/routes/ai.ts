@@ -80,7 +80,7 @@ router.post("/generate-journey", async (req, res) => {
 
   try {
     const message = await client.messages.create({
-      model: "claude-sonnet-4-5",
+      model: "claude-sonnet-4-6",
       max_tokens: 4096,
       system: JOURNEY_SYSTEM_PROMPT,
       messages: [{ role: "user", content: userPrompt }],
@@ -128,7 +128,7 @@ router.post("/chat", async (req, res) => {
 
   try {
     const message = await client.messages.create({
-      model: "claude-sonnet-4-5",
+      model: "claude-sonnet-4-6",
       max_tokens: 1024,
       system: systemWithContext,
       messages,

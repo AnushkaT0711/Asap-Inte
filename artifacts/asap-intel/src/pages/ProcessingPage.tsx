@@ -92,7 +92,7 @@ export default function ProcessingPage() {
       <div className="min-h-[100dvh] bg-white flex flex-col items-center justify-center p-6 gap-5">
         <div className="absolute top-8 flex items-center gap-2">
           <Shield size={32} className="text-[#A65E46]" />
-          <span className="text-[#07203F] font-semibold text-xl">ASAP Intel</span>
+          <span className="text-[#07203F] font-semibold text-xl">ASAPIntel</span>
         </div>
 
         <AlertTriangle size={40} className="text-[#D97706]" />
@@ -128,7 +128,7 @@ export default function ProcessingPage() {
       <div className="absolute top-8 flex items-center justify-center flex-col gap-2">
         <div className="flex items-center gap-2">
           <Shield size={32} className="text-[#A65E46]" />
-          <span className="text-[#07203F] font-semibold text-xl">ASAP Intel</span>
+          <span className="text-[#07203F] font-semibold text-xl">ASAPIntel</span>
         </div>
       </div>
 
