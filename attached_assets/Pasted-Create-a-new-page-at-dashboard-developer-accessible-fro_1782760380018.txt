@@ -1,0 +1,43 @@
+Create a new page at /dashboard/developer, accessible from the dashboard sidebar.
+
+GATING: If subscription.tier is not "all_access", show a locked state: a Lock icon centered, text "API access is part of the All Access plan." and a button "Upgrade to All Access" linking to /pricing. If there is no subscription system, skip gating and show the page to everyone.
+
+If unlocked, show two sections:
+
+SECTION 1: API KEYS
+- A "Generate New Key" button styled with #A65E46. On click: generate a mock key client-side as "sk_live_" + 32 random alphanumeric characters. Show it once in a modal with a Copy button and warning "You won't see this key again." Then add { key, createdAt: today's date, label: "Key 1" (incrementing) } to a local state array.
+- Table below showing generated keys: columns Label | Key (masked as sk_live_********1a2b showing only last 4 chars) | Created | Revoke button (removes from array).
+- Disclaimer below table, 12px #7A6E66: "Demo key for illustration only. It does not authenticate against a live API in this prototype."
+
+SECTION 2: API REFERENCE
+- H2: "Endpoints"
+- Sub text: "Response shapes match what you see in your dashboard and journeys today."
+- 5 endpoint cards, each with: a colored method badge (POST = #3B82F6 blue, GET = #10B981 green), the path, a one-line description, and an expandable/collapsible section showing sample JSON.
+
+Endpoint 1: POST /v1/journeys
+  "Generate a new FDI intelligence journey"
+  Request: { "originCountry": "Singapore", "investorType": "PE / VC Fund", "instrument": "CCPS", "ownershipPct": 40, "sector": "Fintech", "dealValue": 6000000, "dealCurrency": "USD", "investmentRoute": "Direct", "hasIndiaEntity": "No" }
+  Response: { "journeyId": "j_abc123", "status": "completed" }
+
+Endpoint 2: GET /v1/journeys/{id}
+  "Retrieve a completed journey"
+  Response: { "journeyId": "j_abc123", "scenarioSummary": "Singapore PE fund investing 40% in Indian fintech via CCPS", "overallVerdict": "Permitted - Automatic Route", "complexityScore": "MEDIUM", "phase1": { "route": "Automatic", "sectorCap": { "maxAllowed": "100%", "proposed": "40%" } }, "phase2": { "instrumentAnalysis": { "chosenInstrument": "CCPS" } } }
+
+Endpoint 3: GET /v1/journeys/{id}/timeline
+  "Get compliance timeline for a journey"
+  Response: { "timeline": [ { "label": "FC-GPR Filing", "dayOffset": 30, "description": "File Form FC-GPR on RBI FIRMS portal", "status": "urgent" }, { "label": "PAS-3 Filing", "dayOffset": 30, "description": "Return of allotment to MCA", "status": "upcoming" } ] }
+
+Endpoint 4: POST /v1/journeys/{id}/chat
+  "Ask a follow-up question about a journey"
+  Request: { "question": "What happens if I miss FC-GPR?" }
+  Response: { "answer": "Missing the 30-day FC-GPR deadline triggers FEMA compounding penalties..." }
+
+Endpoint 5: GET /v1/portfolio
+  "List all journeys for the authenticated account"
+  Response: { "journeys": [ { "journeyId": "j_abc123", "scenario": "Singapore PE - Fintech - 40% CCPS", "complexity": "MEDIUM", "route": "Automatic", "createdAt": "2026-06-14" } ] }
+
+These endpoints are NOT functional. They are documentation UI only. Do NOT create backend routes for them.
+
+Add a "Developer" nav item with a Code icon to the dashboard sidebar. Only show this nav item when subscription tier is "all_access", or always if there is no subscription system.
+
+Style: navy #07203F headers, white cards with #E8E0D8 borders, code/JSON blocks in dark background #02000D with light text #E8E0D8, method badges as small colored pills.
