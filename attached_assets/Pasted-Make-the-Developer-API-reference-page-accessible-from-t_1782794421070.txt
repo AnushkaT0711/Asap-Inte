@@ -1,0 +1,27 @@
+Make the Developer / API reference page accessible from two places:
+
+1. MAIN NAVBAR (on every page including the landing page):
+   Add "API" or "Developers" as a nav link in the top navbar, next to "How It Works" and "For Law Firms" and "Pricing". Link it to /developers.
+
+2. DASHBOARD SIDEBAR (existing):
+   Keep the "Developer" nav item in the dashboard sidebar as already built.
+
+3. CREATE A PUBLIC ROUTE:
+   Create a new route /developers that shows the API reference section (the 5 endpoint cards with sample JSON) WITHOUT any gating. Anyone can see the API documentation. This is public-facing, like how Stripe or Twilio show their API docs to everyone.
+
+   The API KEY GENERATION part (Generate New Key, key table, revoke) should still be gated - either behind the All Access subscription or behind the /dashboard/developer page. The public /developers page shows the documentation only, with a CTA at the top: "Want API access? Get started with All Access" linking to /pricing.
+
+   The /developers page layout:
+   - H1: "ASAPIntel API"
+   - Sub: "Embed FDI regulatory intelligence into your own tools. The same analysis powering our dashboard, available as an API."
+   - A short value proposition section with 3 small cards:
+     Card 1: "Route & Cap Intelligence" - "Instant FDI route determination, sectoral cap checks, and PN3 screening for any investor-sector combination."
+     Card 2: "Compliance Timeline" - "Generate filing obligation timelines (FC-GPR, FLA, PAS-3) for any investment structure."
+     Card 3: "Portfolio Monitoring" - "Track compliance status across an entire India investment portfolio."
+   - Below: the 5 endpoint cards (POST /v1/journeys, GET /v1/journeys/{id}, GET /v1/journeys/{id}/timeline, POST /v1/journeys/{id}/chat, GET /v1/portfolio) with the same expandable sample JSON already built in the dashboard developer tab. Reuse the same component if possible.
+   - Bottom CTA: "Get API Access" button linking to /pricing, styled #A65E46.
+   - Disclaimer 12px #7A6E66: "API endpoints shown are illustrative. This prototype demonstrates the API surface; live API access is not available in this demo."
+
+   Use design system colors: navy #07203F for headers, white cards with #E8E0D8 borders, code blocks in #02000D background.
+
+4. Keep /dashboard/developer as-is for key generation and management (gated).
