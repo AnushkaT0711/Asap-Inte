@@ -1,0 +1,25 @@
+In the ai.ts routes file (or wherever the Claude system prompt and schema are defined), make these changes to get more detailed and comprehensive output:
+
+1. In the system prompt, add this instruction after the existing instructions:
+   "IMPORTANT: Be thorough and detailed in every field. This analysis replaces a 4-8 week legal consultation costing INR 1-5 lakhs. The user expects depth, not brevity. Specifically:
+   - scenarioSummary: 2-3 sentences, not one line
+   - Every summary field in each phase: minimum 3-4 sentences explaining the specific implications for THIS scenario
+   - routeExplanation: explain WHY this route applies, cite the specific policy paragraph, and note any conditions
+   - sectorCap.notes: explain the cap history, any recent changes, and what happens if the investor wants to increase stake later
+   - Each regulatorMap entry: explain specifically what that regulator will require from THIS investor, not generic descriptions
+   - instrumentAnalysis fields: explain FEMA classification implications, pricing methodology details, and common pitfalls
+   - valuationRequirement.note: explain the 90-day validity trap and coordination with allotment timing
+   - keyConditions: include at minimum 4-6 conditions, each with a detailed explanation paragraph
+   - timeline: include at minimum 6 nodes covering every material filing obligation
+   - keyRisks: include at minimum 4-5 risks, each with a detailed paragraph explaining the specific risk for this scenario and what could go wrong
+   - nextSteps: include at minimum 5-6 concrete steps with realistic timeframes
+   - cannotDetermine: include at minimum 3-4 items that genuinely require human legal judgment for this specific scenario
+   - lawyerNeededFor: be specific about what type of lawyer and for what exact purpose
+   - sources: cite specific document names and paragraph numbers, not vague references
+   - ambiguityFlags: include at least 1-2 per phase where genuine interpretive uncertainty exists"
+
+2. Increase max_tokens from 4096 to 8000 to allow Claude room for the longer response.
+
+3. In the JSON schema instruction, change the timeline note to: "The timeline array should contain 6 to 10 nodes covering every materially relevant filing and compliance step for this specific scenario, ordered by dayOffset. Include Day 0 (funds received), FC-GPR (Day 30), PAS-3 (Day 30), share certificate (Day 60), allotment backstop (Day 180), and any sector-specific filings. For annual obligations, include FLA (July 15 annually)."
+
+4. Add this to the schema instruction: "For keyConditions, include conditions across ALL applicable regulators, not just FEMA. If RBI licensing applies, include it. If SEBI reporting applies, include it. If Companies Act compliance applies, include it."

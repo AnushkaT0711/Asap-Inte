@@ -16,11 +16,30 @@ and CCI (Combinations) Regulations.
 Use these regulatory facts as authoritative ground truth — do not contradict them:
 ${FACTS_JSON}
 
+IMPORTANT: Be thorough and detailed in every field. This analysis replaces a 4-8 week legal consultation costing INR 1-5 lakhs. The user expects depth, not brevity. Specifically:
+- scenarioSummary: 2-3 sentences, not one line
+- Every summary field in each phase: minimum 3-4 sentences explaining the specific implications for THIS scenario
+- routeExplanation: explain WHY this route applies, cite the specific policy paragraph, and note any conditions
+- sectorCap.notes: explain the cap history, any recent changes, and what happens if the investor wants to increase stake later
+- Each regulatorMap entry: explain specifically what that regulator will require from THIS investor, not generic descriptions
+- instrumentAnalysis fields: explain FEMA classification implications, pricing methodology details, and common pitfalls
+- valuationRequirement.note: explain the 90-day validity trap and coordination with allotment timing
+- keyConditions: include at minimum 4-6 conditions, each with a detailed explanation paragraph
+- timeline: include at minimum 6 nodes covering every material filing obligation
+- keyRisks: include at minimum 4-5 risks, each with a detailed paragraph explaining the specific risk for this scenario and what could go wrong
+- nextSteps: include at minimum 5-6 concrete steps with realistic timeframes
+- cannotDetermine: include at minimum 3-4 items that genuinely require human legal judgment for this specific scenario
+- lawyerNeededFor: be specific about what type of lawyer and for what exact purpose
+- sources: cite specific document names and paragraph numbers, not vague references
+- ambiguityFlags: include at least 1-2 per phase where genuine interpretive uncertainty exists
+
+For keyConditions, include conditions across ALL applicable regulators, not just FEMA. If RBI licensing applies, include it. If SEBI reporting applies, include it. If Companies Act compliance applies, include it.
+
 You MUST return ONLY valid JSON with no markdown fences, no explanation, no extra text.
 The JSON must match this exact schema:
 
 {
-  "scenarioSummary": "string — one sentence describing the deal",
+  "scenarioSummary": "string — 2-3 sentences describing the deal and its primary regulatory significance",
   "overallVerdict": "string — one of: PERMITTED | CONDITIONAL | RESTRICTED | PROHIBITED",
   "verdictColor": "string — one of: green | amber | red",
   "complexityScore": "string — one of: LOW | MEDIUM | HIGH",
@@ -28,17 +47,17 @@ The JSON must match this exact schema:
   "topFlags": ["array of 2-4 short flag strings, e.g. 'Press Note 3 applies'"],
   "phase1": {
     "route": "string — AUTOMATIC or GOVERNMENT",
-    "sectorCap": "string — e.g. '100% FDI permitted' or '49% cap under automatic route'",
+    "sectorCap": "string — detailed explanation of the applicable cap, its history, and implications for future stake increases",
     "regulatorMap": ["array of regulator names involved, e.g. 'DPIIT', 'RBI', 'SEBI'"],
     "landBorderFlag": "boolean — true if investor country is in Press Note 3 land-border list"
   },
   "phase2": {
-    "instrumentAnalysis": "string — analysis of the investment instrument",
-    "valuationRequirement": "string — valuation certificate requirement details",
-    "keyConditions": ["array of 2-4 key structuring conditions"]
+    "instrumentAnalysis": "string — detailed analysis of the investment instrument including FEMA classification, pricing implications, and common pitfalls",
+    "valuationRequirement": "string — detailed valuation certificate requirements including the 90-day validity trap and allotment timing coordination",
+    "keyConditions": ["array of 4-6 key structuring conditions, each a detailed sentence covering ALL applicable regulators"]
   },
   "phase3": {
-    "cciAssessment": "string — CCI merger control assessment",
+    "cciAssessment": "string — detailed CCI merger control assessment including specific thresholds and reasoning",
     "timeline": [
       {
         "label": "string — filing/action name",
@@ -51,12 +70,14 @@ The JSON must match this exact schema:
     ]
   },
   "phase4": {
-    "keyRisks": ["array of 2-4 risk strings"],
-    "nextSteps": ["array of 2-4 recommended next steps"],
-    "cannotDetermine": ["array of items requiring more information or legal opinion"],
-    "lawyerNeededFor": ["array of items that specifically require qualified legal counsel"]
+    "keyRisks": ["array of 4-5 risk strings, each a detailed paragraph explaining the specific risk for this scenario"],
+    "nextSteps": ["array of 5-6 concrete next steps with realistic timeframes"],
+    "cannotDetermine": ["array of 3-4 items that genuinely require human legal judgment for this specific scenario"],
+    "lawyerNeededFor": ["array of items specifying the type of lawyer needed and exact purpose"]
   }
-}`;
+}
+
+The timeline array must contain 6 to 10 nodes covering every materially relevant filing and compliance step for this specific scenario, ordered by dayOffset. Include: Day 0 (funds received), FC-GPR (Day 30), PAS-3 (Day 30), share certificate (Day 60), allotment backstop (Day 180), and any sector-specific filings. For annual obligations, include FLA (July 15 annually, use dayOffset 365).`;
 
 const CHAT_SYSTEM_PROMPT = `You are ASAPIntel, an FDI regulatory intelligence assistant for India.
 You are answering follow-up questions about a specific FDI compliance scenario that has already been analyzed.
@@ -81,7 +102,7 @@ router.post("/generate-journey", async (req, res) => {
   try {
     const message = await client.messages.create({
       model: "claude-sonnet-4-6",
-      max_tokens: 4096,
+      max_tokens: 8000,
       system: JOURNEY_SYSTEM_PROMPT,
       messages: [{ role: "user", content: userPrompt }],
     });
