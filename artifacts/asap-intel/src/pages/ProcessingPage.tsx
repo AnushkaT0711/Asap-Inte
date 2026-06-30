@@ -1,64 +1,59 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
-import { motion } from "framer-motion";
-import { Shield, CheckCircle, Loader2, AlertTriangle } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Shield, AlertTriangle } from "lucide-react";
 import { useAppContext } from "../context/AppContext";
 import { goldenPathJourney } from "@/lib/goldenPathJourney";
 
-const tasks = [
-  { id: 1, text: "Verifying investment parameters...", duration: 700 },
-  { id: 2, text: "Scanning DPIIT Consolidated FDI Policy 2020...", duration: 800 },
-  { id: 3, text: "Cross-referencing RBI Master Directions on FEMA...", duration: 800 },
-  { id: 4, text: "Checking SEBI FPI and AIF Regulations...", duration: 700 },
-  { id: 5, text: "Analyzing CCI merger control thresholds...", duration: 700 },
-  { id: 6, text: "Assessing sector-specific regulatory conditions...", duration: 800 },
-  { id: 7, text: "Compiling your preliminary assessment...", duration: 700 }
+const REASONING_MESSAGES = [
+  "Reading your investor profile against DPIIT's Consolidated FDI Policy...",
+  "Cross-referencing FEMA rules with your chosen instrument — this is where most investors get surprised...",
+  "Checking if your sector has hidden licensing requirements beyond the FDI cap...",
+  "Mapping the 30-day, 90-day, and 180-day compliance clocks that start the moment your funds land...",
+  "Identifying where regulations from different bodies contradict each other — these are your ambiguity flags...",
+  "Building your personalized compliance timeline. Almost there...",
+  "One last check — scanning for any CCI merger control implications...",
+  "Structuring your FDI intelligence journey...",
 ];
 
-const ANIM_DURATION_MS = tasks.reduce((sum, t) => sum + t.duration, 0); // 5200
+const MSG_INTERVAL_MS = 3000;
+const MIN_DISPLAY_MS = 8000;
+const PROGRESS_DURATION_MS = 20000;
 
 export default function ProcessingPage() {
   const [, setLocation] = useLocation();
   const { wizardData, setJourneyData } = useAppContext();
 
-  const [completedTasks, setCompletedTasks] = useState<number[]>([]);
-  const [currentTask, setCurrentTask] = useState(1);
-  const [animDone, setAnimDone] = useState(false);
+  const [msgIndex, setMsgIndex] = useState(0);
+  const [visible, setVisible] = useState(true);
   const [apiDone, setApiDone] = useState(false);
   const [apiError, setApiError] = useState(false);
+  const [minTimeDone, setMinTimeDone] = useState(false);
 
-  // Keep a ref so the retry callback always sees the latest flags
-  const animDoneRef = useRef(false);
-
-  // Navigate when both animation and API are done
+  // Navigate when both conditions met
   useEffect(() => {
-    if (animDone && apiDone) {
+    if (apiDone && minTimeDone) {
       setLocation("/journey");
     }
-  }, [animDone, apiDone, setLocation]);
+  }, [apiDone, minTimeDone, setLocation]);
 
-  // Animation effect — runs once on mount
+  // Minimum display timer (8 seconds)
   useEffect(() => {
-    let accumulatedDelay = 0;
-    const timeouts: ReturnType<typeof setTimeout>[] = [];
+    const t = setTimeout(() => setMinTimeDone(true), MIN_DISPLAY_MS);
+    return () => clearTimeout(t);
+  }, []);
 
-    tasks.forEach((task) => {
-      accumulatedDelay += task.duration;
-      const t = setTimeout(() => {
-        setCompletedTasks(prev => [...prev, task.id]);
-        if (task.id < tasks.length) setCurrentTask(task.id + 1);
-      }, accumulatedDelay);
-      timeouts.push(t);
-    });
-
-    const animEnd = setTimeout(() => {
-      animDoneRef.current = true;
-      setAnimDone(true);
-    }, ANIM_DURATION_MS);
-    timeouts.push(animEnd);
-
-    return () => timeouts.forEach(clearTimeout);
-  }, []); // intentionally no deps — animation runs exactly once
+  // Rotate reasoning messages — fade out then swap then fade in
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setVisible(false);
+      setTimeout(() => {
+        setMsgIndex(prev => (prev + 1) % REASONING_MESSAGES.length);
+        setVisible(true);
+      }, 400);
+    }, MSG_INTERVAL_MS);
+    return () => clearInterval(interval);
+  }, []);
 
   // API call — extracted so Retry can re-fire it
   const callApi = useCallback(() => {
@@ -81,7 +76,7 @@ export default function ProcessingPage() {
       });
   }, [wizardData, setJourneyData]);
 
-  // Fire on mount in parallel with animation
+  // Fire on mount in parallel with display timers
   useEffect(() => {
     callApi();
   }, [callApi]);
@@ -121,68 +116,66 @@ export default function ProcessingPage() {
     );
   }
 
-  // ── Normal animation state ───────────────────────────────────────────────
+  // ── Processing state ─────────────────────────────────────────────────────
   return (
-    <div className="min-h-[100dvh] bg-white flex flex-col items-center justify-center p-6">
+    <div className="min-h-[100dvh] bg-white flex flex-col items-center justify-center px-6">
 
-      <div className="absolute top-8 flex items-center justify-center flex-col gap-2">
-        <div className="flex items-center gap-2">
-          <Shield size={32} className="text-[#A65E46]" />
-          <span className="text-[#07203F] font-semibold text-xl">ASAPIntel</span>
+      {/* Logo */}
+      <div className="absolute top-8 flex items-center gap-2">
+        <Shield size={28} className="text-[#A65E46]" />
+        <span className="text-[#07203F] font-semibold text-[18px]">ASAPIntel</span>
+      </div>
+
+      <div className="w-full max-w-[560px] flex flex-col items-center">
+
+        {/* TOP: heading + sub */}
+        <h2 className="text-[26px] font-semibold text-[#02000D] text-center leading-snug">
+          Analyzing Your Investment Scenario
+        </h2>
+        <p className="text-[15px] text-[#7A6E66] text-center mt-3 max-w-[500px] leading-relaxed">
+          I'm reasoning through six regulatory frameworks simultaneously. Unlike a keyword search, I'm cross-referencing where rules from different bodies interact and conflict. This takes a moment — the same work that takes a legal team weeks.
+        </p>
+
+        {/* MIDDLE: animated reasoning message */}
+        <div className="mt-10 w-full min-h-[56px] flex items-start gap-3">
+          {/* Pulse dot */}
+          <div className="shrink-0 mt-[3px] relative w-3 h-3">
+            <span className="absolute inset-0 rounded-full bg-[#A65E46] opacity-30 animate-ping" />
+            <span className="absolute inset-0 rounded-full bg-[#A65E46]" />
+          </div>
+
+          <AnimatePresence mode="wait">
+            {visible && (
+              <motion.p
+                key={msgIndex}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.35, ease: "easeInOut" }}
+                className="text-[16px] text-[#3D3630] leading-relaxed"
+              >
+                {REASONING_MESSAGES[msgIndex]}
+              </motion.p>
+            )}
+          </AnimatePresence>
         </div>
-      </div>
 
-      <div className="h-16"></div>
-
-      <motion.div
-        animate={{ rotate: 360 }}
-        transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-        className="w-11 h-11 rounded-full border-[3px] border-[#EBDED4] border-t-[#A65E46]"
-      />
-
-      <h3 className="text-[20px] font-medium text-[#02000D] mt-5">Analyzing your FDI parameters...</h3>
-      <p className="text-[14px] text-[#7A6E66] mt-2">Cross-referencing 6 regulatory bodies and 15+ Press Notes</p>
-
-      <div className="mt-10 w-full max-w-[440px] space-y-3">
-        {tasks.map((task) => {
-          const isCompleted = completedTasks.includes(task.id);
-          const isCurrent = currentTask === task.id;
-          const isPending = !isCompleted && !isCurrent;
-
-          if (isPending && task.id > currentTask + 1) return null;
-
-          return (
+        {/* BOTTOM: progress bar */}
+        <div className="mt-10 w-full">
+          <div className="w-full bg-[#EBDED4] h-[3px] rounded-full overflow-hidden">
             <motion.div
-              key={task.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex items-center gap-3"
-            >
-              {isCompleted ? (
-                <CheckCircle size={16} className="text-[#10B981] shrink-0" />
-              ) : isCurrent ? (
-                <Loader2 size={16} className="text-[#D9AA90] animate-spin shrink-0" />
-              ) : (
-                <div className="w-4 h-4 rounded-full border border-[#E8E0D8] shrink-0"></div>
-              )}
+              initial={{ width: "0%" }}
+              animate={{ width: "100%" }}
+              transition={{ duration: PROGRESS_DURATION_MS / 1000, ease: "linear" }}
+              className="h-full bg-[#A65E46] rounded-full"
+            />
+          </div>
+          <p className="text-[11px] text-[#7A6E66] text-center mt-3">
+            Typically 15–25 seconds. The same analysis would take a legal team 4–8 weeks.
+          </p>
+        </div>
 
-              <span className={`text-[14px] ${isCompleted ? 'text-[#02000D]' : 'text-[#7A6E66]'}`}>
-                {task.text}
-              </span>
-            </motion.div>
-          );
-        })}
       </div>
-
-      <div className="mt-12 w-full max-w-[440px] bg-[#EBDED4] h-1 rounded-full overflow-hidden">
-        <motion.div
-          initial={{ width: 0 }}
-          animate={{ width: "100%" }}
-          transition={{ duration: 5.2, ease: "linear" }}
-          className="h-full bg-[#A65E46]"
-        />
-      </div>
-
     </div>
   );
 }

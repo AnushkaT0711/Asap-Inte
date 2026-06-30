@@ -1,0 +1,29 @@
+Redesign the processing screen animation and messaging. Keep the same overall layout and colors. Replace the current task checklist with this new design:
+
+TOP SECTION:
+- H2 centered: "Analyzing Your Investment Scenario"
+- Sub text centered, 15px #7A6E66, max-width 500px: "I'm reasoning through six regulatory frameworks simultaneously. Unlike a keyword search, I'm cross-referencing where rules from different bodies interact and conflict. This takes a moment - the same work that takes a legal team weeks."
+
+MIDDLE SECTION - ANIMATED REASONING STEPS:
+Show these messages one at a time, fading in and out every 3-4 seconds. Each message appears with a subtle fade-in animation. Use a typing-effect or gentle opacity transition. Only one message visible at a time:
+
+Message 1 (0-3s): "Reading your investor profile against DPIIT's Consolidated FDI Policy..."
+Message 2 (3-6s): "Cross-referencing FEMA rules with your chosen instrument - this is where most investors get surprised..."  
+Message 3 (6-9s): "Checking if your sector has hidden licensing requirements beyond the FDI cap..."
+Message 4 (9-12s): "Mapping the 30-day, 90-day, and 180-day compliance clocks that start the moment your funds land..."
+Message 5 (12-15s): "Identifying where regulations from different bodies contradict each other - these are your ambiguity flags..."
+Message 6 (15-18s): "Building your personalized compliance timeline. Almost there..."
+Message 7 (18-21s): "One last check - scanning for any CCI merger control implications..."
+Message 8 (21s+): "Structuring your FDI intelligence journey..."
+
+Each message should appear in 16px font, color #3D3630, with a small animated dot or pulse indicator to the left (color #A65E46).
+
+BOTTOM SECTION:
+- A subtle progress bar (thin, 3px height, color #A65E46 on #EBDED4 track) that fills gradually over 20 seconds
+- Below it, very small text 11px #7A6E66: "Typically 15-25 seconds. The same analysis would take a legal team 4-8 weeks."
+
+The overall feel should be: this AI is genuinely working through something complex and specific to your deal, not just spinning a wheel. The messages should educate the user about what is actually being analyzed while they wait.
+
+Keep the existing API call logic (fires on mount, runs in parallel). When both the API response arrives AND at least 8 seconds have passed (so the user sees at least 2-3 messages), navigate to /journey.
+
+If the API fails, show the error state with Retry and Load Demo Journey buttons as already built.
