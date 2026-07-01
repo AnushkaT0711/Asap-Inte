@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { Shield, AlertTriangle } from "lucide-react";
+import { Shield, AlertTriangle, Clock } from "lucide-react";
 import { useAppContext } from "../context/AppContext";
 import { goldenPathJourney } from "@/lib/goldenPathJourney";
 
@@ -18,7 +18,11 @@ const REASONING_MESSAGES = [
 
 const MSG_INTERVAL_MS = 3000;
 const MIN_DISPLAY_MS = 8000;
-const PROGRESS_DURATION_MS = 20000;
+const PROGRESS_DURATION_MS = 120_000;
+const SLOW_THRESHOLD_MS = 30_000;
+const FETCH_TIMEOUT_MS = 130_000;
+
+type ErrorKind = "timeout" | "network";
 
 export default function ProcessingPage() {
   const [, setLocation] = useLocation();
@@ -27,8 +31,11 @@ export default function ProcessingPage() {
   const [msgIndex, setMsgIndex] = useState(0);
   const [visible, setVisible] = useState(true);
   const [apiDone, setApiDone] = useState(false);
-  const [apiError, setApiError] = useState(false);
+  const [apiError, setApiError] = useState<ErrorKind | null>(null);
   const [minTimeDone, setMinTimeDone] = useState(false);
+  const [isSlow, setIsSlow] = useState(false);
+
+  const abortRef = useRef<AbortController | null>(null);
 
   // Navigate when both conditions met
   useEffect(() => {
@@ -40,6 +47,12 @@ export default function ProcessingPage() {
   // Minimum display timer (8 seconds)
   useEffect(() => {
     const t = setTimeout(() => setMinTimeDone(true), MIN_DISPLAY_MS);
+    return () => clearTimeout(t);
+  }, []);
+
+  // "Taking longer than expected" notice after SLOW_THRESHOLD_MS
+  useEffect(() => {
+    const t = setTimeout(() => setIsSlow(true), SLOW_THRESHOLD_MS);
     return () => clearTimeout(t);
   }, []);
 
@@ -57,32 +70,55 @@ export default function ProcessingPage() {
 
   // API call — extracted so Retry can re-fire it
   const callApi = useCallback(() => {
-    setApiError(false);
+    // Cancel any in-flight request
+    if (abortRef.current) {
+      abortRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    setApiError(null);
     setApiDone(false);
+    setIsSlow(false);
+
+    // Set up the fetch timeout
+    const timeoutId = setTimeout(() => {
+      controller.abort();
+    }, FETCH_TIMEOUT_MS);
 
     fetch("/api/generate-journey", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ wizardData }),
+      signal: controller.signal,
     })
       .then(async (res) => {
+        clearTimeout(timeoutId);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json() as { journey: unknown };
         setJourneyData(data.journey as Parameters<typeof setJourneyData>[0]);
         setApiDone(true);
       })
-      .catch(() => {
-        setApiError(true);
+      .catch((err: unknown) => {
+        clearTimeout(timeoutId);
+        const isAbort =
+          err instanceof Error &&
+          (err.name === "AbortError" || err.message.includes("abort"));
+        setApiError(isAbort ? "timeout" : "network");
       });
   }, [wizardData, setJourneyData]);
 
   // Fire on mount in parallel with display timers
   useEffect(() => {
     callApi();
+    return () => {
+      abortRef.current?.abort();
+    };
   }, [callApi]);
 
   // ── Error state ──────────────────────────────────────────────────────────
   if (apiError) {
+    const isTimeout = apiError === "timeout";
     return (
       <div className="min-h-[100dvh] bg-white flex flex-col items-center justify-center p-6 gap-5">
         <div className="absolute top-8 flex items-center gap-2">
@@ -90,10 +126,21 @@ export default function ProcessingPage() {
           <span className="text-[#07203F] font-semibold text-xl">ASAPIntel</span>
         </div>
 
-        <AlertTriangle size={40} className="text-[#D97706]" />
-        <p className="text-[18px] font-medium text-[#02000D]">Analysis could not be completed</p>
-        <p className="text-[14px] text-[#7A6E66] text-center max-w-xs">
-          There was a problem reaching the analysis engine. Please check your connection and try again.
+        {isTimeout ? (
+          <Clock size={40} className="text-[#D97706]" />
+        ) : (
+          <AlertTriangle size={40} className="text-[#D97706]" />
+        )}
+
+        <p className="text-[18px] font-medium text-[#02000D]">
+          {isTimeout
+            ? "Analysis is taking longer than expected"
+            : "Analysis could not be completed"}
+        </p>
+        <p className="text-[14px] text-[#7A6E66] text-center max-w-xs leading-relaxed">
+          {isTimeout
+            ? "Claude is processing a complex regulatory analysis and hasn't responded yet. The analysis is still likely running — retry to check, or load a demo to explore the journey format."
+            : "There was a problem reaching the analysis engine. Please check your connection and try again."}
         </p>
         <div className="flex items-center gap-3 mt-2">
           <button
@@ -165,15 +212,33 @@ export default function ProcessingPage() {
           <div className="w-full bg-[#EBDED4] h-[3px] rounded-full overflow-hidden">
             <motion.div
               initial={{ width: "0%" }}
-              animate={{ width: "100%" }}
+              animate={{ width: "95%" }}
               transition={{ duration: PROGRESS_DURATION_MS / 1000, ease: "linear" }}
               className="h-full bg-[#A65E46] rounded-full"
             />
           </div>
           <p className="text-[11px] text-[#7A6E66] text-center mt-3">
-            Typically 15–25 seconds. The same analysis would take a legal team 4–8 weeks.
+            Typically 30–90 seconds. The same analysis would take a legal team 4–8 weeks.
           </p>
         </div>
+
+        {/* Slow notice — shown after SLOW_THRESHOLD_MS */}
+        <AnimatePresence>
+          {isSlow && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.4 }}
+              className="mt-6 flex items-start gap-2 text-[13px] text-[#7A6E66] bg-[#FAF5F2] border border-[#EBDED4] rounded-lg px-4 py-3 max-w-[460px]"
+            >
+              <Clock size={15} className="shrink-0 mt-[1px] text-[#A65E46]" />
+              <span>
+                Claude is working through a complex scenario — this can take up to 2 minutes for detailed analyses. Hang tight.
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
       </div>
     </div>
