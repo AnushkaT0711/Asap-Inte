@@ -303,7 +303,7 @@ export default function WizardPage() {
   const handleBack = () => setStep(s => Math.max(1, s - 1));
 
   const isStep1Valid = wizardData.originCountry && wizardData.investorType;
-  const isStep2Valid = wizardData.instrument && wizardData.companyStage;
+  const isStep2Valid = wizardData.instruments.length > 0 && wizardData.companyStage;
   const isStep3Valid = wizardData.sector && wizardData.route;
 
   const handleSubmit = () => {
@@ -377,20 +377,45 @@ export default function WizardPage() {
                       "Yes — Branch Office",
                       "Yes — Liaison / Representative Office",
                       "Yes — Joint Venture (with Indian partner)",
-                      "Yes — Foreign Owned & Controlled Company (FOCC)"
-                    ].map(opt => (
-                      <div 
-                        key={opt}
-                        onClick={() => setWizardData(prev => ({...prev, hasIndiaEntity: opt}))}
-                        className={`border rounded-lg p-3 cursor-pointer text-[13px] transition-colors ${
-                          wizardData.hasIndiaEntity === opt 
-                            ? 'border-[#A65E46] border-2 bg-[#FDF8F5] text-[#A65E46] font-medium' 
-                            : 'border-[#E8E0D8] hover:border-[#D9AA90] text-[#3D3630]'
-                        }`}
-                      >
-                        {opt}
-                      </div>
-                    ))}
+                    ].map(opt => {
+                      const isSelected = wizardData.hasIndiaEntity.includes(opt);
+                      const isExclusive = opt === "No — This is a new investment";
+                      return (
+                        <div 
+                          key={opt}
+                          onClick={() => {
+                            if (isExclusive) {
+                              setWizardData(prev => ({...prev, hasIndiaEntity: isSelected ? [] : [opt]}));
+                            } else {
+                              setWizardData(prev => {
+                                const filtered = prev.hasIndiaEntity.filter(e => e !== "No — This is a new investment");
+                                return {...prev, hasIndiaEntity: filtered.includes(opt) ? filtered.filter(e => e !== opt) : [...filtered, opt]};
+                              });
+                            }
+                          }}
+                          className={`border rounded-lg p-3 cursor-pointer text-[13px] transition-colors flex items-center gap-2 ${
+                            isSelected
+                              ? 'border-[#A65E46] border-2 bg-[#FDF8F5] text-[#A65E46] font-medium' 
+                              : 'border-[#E8E0D8] hover:border-[#D9AA90] text-[#3D3630]'
+                          }`}
+                        >
+                          <span style={{
+                            width: '15px', height: '15px', flexShrink: 0,
+                            border: isSelected ? '2px solid #A65E46' : '2px solid #C8BFBA',
+                            borderRadius: '3px',
+                            backgroundColor: isSelected ? '#A65E46' : 'white',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          }}>
+                            {isSelected && (
+                              <svg width="9" height="7" viewBox="0 0 9 7" fill="none">
+                                <path d="M1 3.5L3 5.5L8 1" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+                              </svg>
+                            )}
+                          </span>
+                          {opt}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -462,30 +487,49 @@ export default function WizardPage() {
               <div className="space-y-8">
                 {/* FIELD 1: Instrument */}
                 <div className="space-y-3">
-                  <Label className="text-[13px] font-medium text-[#7A6E66]">Investment Instrument <span className="text-[#EF4444]">*</span></Label>
+                  <Label className="text-[13px] font-medium text-[#7A6E66]">Investment Instrument <span className="text-[#EF4444]">*</span> <span className="font-normal text-[#B0A89E]">(select all that apply)</span></Label>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {[
                       { id: "Equity Shares", icon: DollarSign, desc: "Standard ownership shares in the company" },
                       { id: "Preference Shares (CCPS)", icon: RefreshCw, desc: "Compulsorily convertible — most common for institutional investors" },
                       { id: "Convertible Debentures (CCDs)", icon: FileText, desc: "Debt converting mandatorily to equity on specified terms" },
                       { id: "Convertible Note", icon: Zap, desc: "Available for DPIIT-recognized startups (min ₹25L per tranche)" }
-                    ].map(opt => (
-                      <div 
-                        key={opt.id}
-                        onClick={() => setWizardData(prev => ({...prev, instrument: opt.id}))}
-                        className={`border rounded-xl p-4 cursor-pointer transition-colors ${
-                          wizardData.instrument === opt.id 
-                            ? 'border-[#A65E46] border-2 bg-[#FDF8F5]' 
-                            : 'border-[#E8E0D8] hover:border-[#D9AA90] bg-white'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 mb-1">
-                          <opt.icon size={16} className={wizardData.instrument === opt.id ? "text-[#A65E46]" : "text-[#7A6E66]"} />
-                          <span className={`font-medium text-[14px] ${wizardData.instrument === opt.id ? "text-[#A65E46]" : "text-[#02000D]"}`}>{opt.id}</span>
+                    ].map(opt => {
+                      const isSelected = wizardData.instruments.includes(opt.id);
+                      return (
+                        <div 
+                          key={opt.id}
+                          onClick={() => setWizardData(prev => {
+                            const current = prev.instruments;
+                            return {...prev, instruments: current.includes(opt.id) ? current.filter(i => i !== opt.id) : [...current, opt.id]};
+                          })}
+                          className={`border rounded-xl p-4 cursor-pointer transition-colors ${
+                            isSelected
+                              ? 'border-[#A65E46] border-2 bg-[#FDF8F5]' 
+                              : 'border-[#E8E0D8] hover:border-[#D9AA90] bg-white'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 mb-1">
+                            <opt.icon size={16} className={isSelected ? "text-[#A65E46]" : "text-[#7A6E66]"} />
+                            <span className={`font-medium text-[14px] flex-1 ${isSelected ? "text-[#A65E46]" : "text-[#02000D]"}`}>{opt.id}</span>
+                            <span style={{
+                              width: '15px', height: '15px', flexShrink: 0,
+                              border: isSelected ? '2px solid #A65E46' : '2px solid #C8BFBA',
+                              borderRadius: '3px',
+                              backgroundColor: isSelected ? '#A65E46' : 'white',
+                              display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            }}>
+                              {isSelected && (
+                                <svg width="9" height="7" viewBox="0 0 9 7" fill="none">
+                                  <path d="M1 3.5L3 5.5L8 1" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+                                </svg>
+                              )}
+                            </span>
+                          </div>
+                          <p className="text-[12px] text-[#7A6E66]">{opt.desc}</p>
                         </div>
-                        <p className="text-[12px] text-[#7A6E66]">{opt.desc}</p>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -684,12 +728,21 @@ export default function WizardPage() {
                 <div className="space-y-3">
                   <Label className="text-[13px] font-medium text-[#7A6E66]">Approximate deal value <span className="font-normal">(Optional — used for CCI merger control assessment)</span></Label>
                   <div className="flex gap-2">
-                    <Select value={wizardData.dealCurrency} onValueChange={(v: "USD" | "INR") => setWizardData(prev => ({...prev, dealCurrency: v}))}>
+                    <Select value={wizardData.dealCurrency} onValueChange={(v) => setWizardData(prev => ({...prev, dealCurrency: v}))}>
                       <SelectTrigger className="w-[100px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="USD">USD</SelectItem>
+                        <SelectItem value="EUR">EUR</SelectItem>
+                        <SelectItem value="GBP">GBP</SelectItem>
+                        <SelectItem value="SGD">SGD</SelectItem>
+                        <SelectItem value="AED">AED</SelectItem>
+                        <SelectItem value="JPY">JPY</SelectItem>
+                        <SelectItem value="CHF">CHF</SelectItem>
+                        <SelectItem value="AUD">AUD</SelectItem>
+                        <SelectItem value="CAD">CAD</SelectItem>
+                        <SelectItem value="HKD">HKD</SelectItem>
                         <SelectItem value="INR">INR</SelectItem>
                       </SelectContent>
                     </Select>

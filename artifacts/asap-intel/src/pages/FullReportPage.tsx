@@ -126,7 +126,7 @@ export default function FullReportPage() {
               </div>
               
               <div className="mt-5 bg-[#F8F6F4] rounded-lg p-3 text-[13px] text-[#3D3630] font-medium border border-[#E8E0D8]/60 inline-block">
-                {dealSummary} &middot; {wizardData.route || 'Direct Route'} &middot; India Entity: {wizardData.hasIndiaEntity === 'No — This is a new investment' ? 'None' : wizardData.hasIndiaEntity}
+                {dealSummary} &middot; {wizardData.route || 'Direct Route'} &middot; India Entity: {wizardData.hasIndiaEntity.includes('No — This is a new investment') || wizardData.hasIndiaEntity.length === 0 ? 'None' : wizardData.hasIndiaEntity.join(', ')}
               </div>
             </div>
 

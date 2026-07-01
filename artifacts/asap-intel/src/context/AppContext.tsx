@@ -2,19 +2,19 @@ import { createContext, useContext, useState, ReactNode } from 'react';
 
 export interface WizardData {
   originCountry: string;
-  hasIndiaEntity: string;
+  hasIndiaEntity: string[];
   indiaEntityType: string;
   hasOtherHQ: boolean;
   otherCountries: string[];
   investorType: string;
-  instrument: string;
+  instruments: string[];
   ownershipPct: number;
   companyStage: string;
   sector: string;
   route: string;
   additionalContext: string;
   dealValue: number | null;
-  dealCurrency: 'USD' | 'INR';
+  dealCurrency: string;
 }
 
 export interface AuthState {
@@ -84,12 +84,12 @@ interface AppContextType {
 
 const defaultWizardData: WizardData = {
   originCountry: '',
-  hasIndiaEntity: 'No — This is a new investment',
+  hasIndiaEntity: [],
   indiaEntityType: '',
   hasOtherHQ: false,
   otherCountries: [],
   investorType: '',
-  instrument: '',
+  instruments: [],
   ownershipPct: 40,
   companyStage: '',
   sector: '',

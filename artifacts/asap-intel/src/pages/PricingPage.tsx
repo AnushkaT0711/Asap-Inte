@@ -77,9 +77,11 @@ function PlanCard({
             <span className="text-[38px] font-bold text-[#02000D] leading-none">
               {(annual ? priceAnnual : priceMonthly).split("/")[0]}
             </span>
-            <span className="text-[15px] text-[#7A6E66]">
-              /{(annual ? priceAnnual : priceMonthly).split("/")[1]}
-            </span>
+            {(annual ? priceAnnual : priceMonthly).split("/")[1] && (
+              <span className="text-[15px] text-[#7A6E66]">
+                /{(annual ? priceAnnual : priceMonthly).split("/")[1]}
+              </span>
+            )}
           </div>
         )}
       </div>
@@ -193,8 +195,8 @@ export default function PricingPage() {
             <PlanCard
               tier="free"
               name="Free"
-              priceMonthly="$0/forever"
-              priceAnnual="$0/forever"
+              priceMonthly="$0"
+              priceAnnual="$0"
               features={[
                 { text: "2 FDI intelligence journeys" },
                 { text: "Full dashboard access" },

@@ -28,7 +28,7 @@ export function buildDealSummary(wizardData: WizardData): string {
   const investorType = wizardData.investorType || 'Investor';
   const sector = wizardData.sector || 'Unknown Sector';
   const pct = wizardData.ownershipPct ?? 40;
-  const instrument = wizardData.instrument || 'Equity Shares';
+  const instrument = wizardData.instruments.length > 0 ? wizardData.instruments.join(' + ') : 'Equity Shares';
   return `${flag} ${country} ${investorType} → ${sector} · ${pct}% via ${instrument}`;
 }
 

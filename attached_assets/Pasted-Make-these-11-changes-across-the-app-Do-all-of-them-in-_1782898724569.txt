@@ -1,0 +1,63 @@
+Make these 11 changes across the app. Do all of them in one pass:
+
+CHANGE 1 - HERO HEADLINE:
+Remove the line "Before You Call a Lawyer." entirely from the landing page hero.
+Replace the headline with: "Understand Your FDI Before You Commit"
+Single line, no second colored line. Keep the same font size and weight.
+
+CHANGE 2 - HERO SUBHEADLINE:
+In the subheadline text below the hero H1, remove the word "India" from the opening.
+If it currently says "India's FDI framework spans..." change to "The FDI framework spans FEMA, DPIIT, RBI, SEBI, CCI and sector regulators with no unified interface..."
+Search the entire landing page for any other instance of "India's FDI" in headlines or hero text and change to "The FDI".
+
+CHANGE 3 - PRICING IN DOLLARS:
+On the /pricing page and anywhere else pricing appears, convert ALL currency references from INR/Rs/rupees to USD.
+Replace "INR 1L to 5L" with "$1,200 to $6,000" or equivalent dollar amounts wherever they appear in the app.
+All prices must show $ symbol only. No INR, no Rs, no rupee symbol anywhere in the app.
+
+CHANGE 4 - NAVBAR LINK:
+In the top navbar, find "For Law Firms" and change it to "For Advisory Firms".
+Do this on every page where the navbar appears (it should be a shared component).
+
+CHANGE 5 - SIGN IN BUTTON:
+The "Sign In" button in the navbar currently does nothing when clicked. Fix it:
+- When clicked, show a modal with: H2 "Sign In", email input field, password input field, and a "Sign In" button.
+- On form submit: set auth.isLoggedIn = true in React context, set auth.userName to the email entered, close the modal, and navigate to /dashboard.
+- This is a mock sign-in, no real authentication. Just set the state and navigate.
+- Also add a "Don't have an account? Sign up" link in the modal that navigates to /signup.
+- If a sign-in page or component already exists but is just not wired to the button, wire it.
+
+CHANGE 6 - FREE TIER PRICING LABEL:
+On the /pricing page, the free plan currently shows "$0 / forever". Change it to just "$0". Remove the "/ forever" text.
+
+CHANGE 7 - WIZARD ENTITY QUESTION:
+In the wizard, the question about whether the investor has an existing registered entity in India:
+- Allow MULTIPLE selections (user can pick more than one entity type, e.g., both "Private Limited" and "LLP").
+- EXCEPTION: If the user selects "No, this is a new investment", it must be EXCLUSIVE. Selecting it deselects all other options. Selecting any other option deselects "No, this is a new investment."
+- Remove the "FOCC" option entirely from the list of entity types. Delete it from the options array.
+- Change the card/button UI to support multi-select: show a checkbox or a selected/unselected visual state on each card.
+
+CHANGE 8 - WIZARD INSTRUMENT SELECTION:
+In the wizard, the investment instruments question:
+- Allow MULTIPLE selections. The user should be able to select more than one instrument (e.g., both "Equity Shares" and "CCPS" at the same time).
+- Change the UI from single-select to multi-select with visual selected/unselected states.
+- Store the selected instruments as an array in wizardData (e.g., wizardData.instruments = ["Equity Shares", "CCPS"]).
+- When sending to the API, send the array. Update the API prompt to handle multiple instruments if needed.
+
+CHANGE 9 - DEAL VALUE CURRENCIES:
+In the wizard, the deal value / approximate deal value question has a currency selector.
+Add these currencies to the dropdown: USD (default), EUR, GBP, SGD, AED, JPY, CHF, AUD, CAD, HKD, INR.
+If currently only USD and INR exist, add all the others listed above.
+Keep USD as the default selected currency.
+
+CHANGE 10 - PROCESSING SCREEN TEXT:
+Find the text on the processing screen that says anything like "Typically 15-25 seconds. The same analysis would take a legal team 4-8 weeks." or any variation comparing to lawyers/legal teams.
+Replace it with just: "This may take a moment."
+Remove ALL text on the processing screen that mentions "legal team", "lawyers", "law firm", "4-8 weeks", "weeks", or any comparison to how long a human legal process takes.
+Keep the animated reasoning messages and progress bar. Only remove the comparison text.
+
+CHANGE 11 - REMOVE DOWNLOAD BUTTON:
+Remove the "Download as PDF" or "Download Report" button from the /journey screen entirely.
+Remove all PDF generation code, the html2pdf import, and any download-related functionality.
+If html2pdf.js was installed as a dependency, you can leave the package but remove all code that uses it.
+This feature is being removed because it is causing rendering bugs.

@@ -180,7 +180,7 @@ export default function ProcessingPage() {
           Analyzing Your Investment Scenario
         </h2>
         <p className="text-[15px] text-[#7A6E66] text-center mt-3 max-w-[500px] leading-relaxed">
-          I'm reasoning through six regulatory frameworks simultaneously. Unlike a keyword search, I'm cross-referencing where rules from different bodies interact and conflict. This takes a moment — the same work that takes a legal team weeks.
+          Reasoning through six regulatory frameworks simultaneously — cross-referencing where rules from different bodies interact and conflict. This may take a moment.
         </p>
 
         {/* MIDDLE: animated reasoning message */}
@@ -218,7 +218,7 @@ export default function ProcessingPage() {
             />
           </div>
           <p className="text-[11px] text-[#7A6E66] text-center mt-3">
-            Typically 30–90 seconds. The same analysis would take a legal team 4–8 weeks.
+            This may take a moment.
           </p>
         </div>
 

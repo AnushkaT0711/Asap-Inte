@@ -36,12 +36,11 @@ export default function LandingPage() {
             </span>
 
             <h1 className="text-white mt-[18px]">
-              Understand Your FDI Position<br/>
-              <span className="text-[#D9AA90]">Before You Call a Lawyer.</span>
+              Understand Your FDI Before You Commit
             </h1>
 
             <p className="mt-5 text-white/70 text-[17px] max-w-[560px] mx-auto leading-[1.65]">
-              India's FDI framework spans FEMA, DPIIT, RBI, SEBI, CCI and sector regulators with no unified interface. ASAPIntel reasons across all of them and gives you a structured preliminary picture of your investment in under 5 minutes.
+              The FDI framework spans FEMA, DPIIT, RBI, SEBI, CCI and sector regulators with no unified interface. ASAPIntel reasons across all of them and gives you a structured preliminary picture of your investment in under 5 minutes.
             </p>
 
             <div className="mt-11 flex flex-wrap gap-[14px] justify-center">
@@ -180,7 +179,7 @@ export default function LandingPage() {
                 className="bg-white rounded-[12px] p-8"
               >
                 <DollarSign size={28} color="#F59E0B" className="mb-4" />
-                <h3 className="text-[20px] font-semibold text-[#02000D] mb-3">INR 1L to 5L</h3>
+                <h3 className="text-[20px] font-semibold text-[#02000D] mb-3">$1,200 to $6,000</h3>
                 <p className="text-[14px] text-[#7A6E66] leading-relaxed">
                   The cost of preliminary entry-route research through Tier 1 or Big Four advisory — before the investor has committed to anything.
                 </p>
