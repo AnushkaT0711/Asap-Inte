@@ -528,7 +528,23 @@ export default function JourneyPage() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <p className="text-[11px] text-[#7A6E66] mb-0.5">Sectoral Cap</p>
-                      <p className="text-[14px] text-[#02000D] font-medium">{phase1.sectorCap}</p>
+                      {typeof phase1.sectorCap === 'object' && phase1.sectorCap !== null ? (
+                        <div className="space-y-1">
+                          <p className="text-[14px] text-[#02000D] font-medium">
+                            Max allowed: {phase1.sectorCap.maxAllowed} · Proposed: {phase1.sectorCap.proposed}
+                          </p>
+                          <span className={`inline-block text-[11px] font-medium px-2 py-0.5 rounded-full ${
+                            phase1.sectorCap.statusColor === 'green' ? 'bg-emerald-100 text-emerald-800' :
+                            phase1.sectorCap.statusColor === 'red' ? 'bg-red-100 text-red-800' :
+                            'bg-amber-100 text-amber-800'
+                          }`}>{phase1.sectorCap.status}</span>
+                          {phase1.sectorCap.notes && (
+                            <p className="text-[12px] text-[#7A6E66] leading-relaxed">{phase1.sectorCap.notes}</p>
+                          )}
+                        </div>
+                      ) : (
+                        <p className="text-[14px] text-[#02000D] font-medium">{phase1.sectorCap as string}</p>
+                      )}
                     </div>
                   </div>
                 </SectionCard>

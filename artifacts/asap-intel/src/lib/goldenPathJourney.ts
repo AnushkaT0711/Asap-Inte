@@ -16,8 +16,13 @@ export const goldenPathJourney: JourneyData = {
   ],
   phase1: {
     route: "Automatic",
-    sectorCap:
-      "100% FDI permitted under automatic route for IT/Fintech sector. Proposed 40% is well within the cap.",
+    sectorCap: {
+      maxAllowed: "100%",
+      proposed: "40%",
+      status: "Within Cap",
+      statusColor: "green",
+      notes: "100% permitted under automatic route; proposed 40% is well within cap.",
+    },
     regulatorMap: [
       { name: "DPIIT", applicable: true },
       { name: "RBI / FEMA", applicable: true },

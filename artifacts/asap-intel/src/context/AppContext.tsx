@@ -46,7 +46,7 @@ export interface JourneyData {
   topFlags: string[];
   phase1: {
     route: string;
-    sectorCap: string;
+    sectorCap: { maxAllowed: string; proposed: string; status: string; statusColor: string; notes: string } | string;
     regulatorMap: { name: string; applicable: boolean }[];
     landBorderFlag: boolean;
   };
