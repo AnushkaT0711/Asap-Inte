@@ -77,7 +77,9 @@ The JSON must match this exact schema:
   }
 }
 
-The timeline array must contain 6 to 10 nodes covering every materially relevant filing and compliance step for this specific scenario, ordered by dayOffset. Include: Day 0 (funds received), FC-GPR (Day 30), PAS-3 (Day 30), share certificate (Day 60), allotment backstop (Day 180), and any sector-specific filings. For annual obligations, include FLA (July 15 annually, use dayOffset 365).`;
+The timeline array must contain 6 to 10 nodes covering every materially relevant filing and compliance step for this specific scenario, ordered by dayOffset. Include: Day 0 (funds received), FC-GPR (Day 30), PAS-3 (Day 30), share certificate (Day 60), allotment backstop (Day 180), and any sector-specific filings. For annual obligations, include FLA (July 15 annually, use dayOffset 365).
+
+CRITICAL: Your response must be valid, complete JSON. Keep string values concise - use 1-2 sentences per field, not paragraphs. The entire JSON must fit within 12,000 tokens. Prioritize completeness of the JSON structure over length of individual text fields. If you are running long, shorten your text values rather than omitting fields.`;
 
 const CHAT_SYSTEM_PROMPT = `You are ASAPIntel, an FDI regulatory intelligence assistant for India.
 You are answering follow-up questions about a specific FDI compliance scenario that has already been analyzed.
@@ -90,6 +92,8 @@ Regulatory ground truth:
 ${FACTS_JSON}`;
 
 router.post("/generate-journey", async (req, res) => {
+  req.setTimeout(180000); // 3 minutes
+  res.setTimeout(180000);
   const { wizardData } = req.body as { wizardData: Record<string, unknown> };
 
   if (!wizardData) {
@@ -102,7 +106,7 @@ router.post("/generate-journey", async (req, res) => {
   try {
     const message = await client.messages.create({
       model: "claude-sonnet-4-6",
-      max_tokens: 8000,
+      max_tokens: 16000,
       system: JOURNEY_SYSTEM_PROMPT,
       messages: [{ role: "user", content: userPrompt }],
     });
