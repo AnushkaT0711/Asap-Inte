@@ -139,7 +139,7 @@ export default function ProcessingPage() {
         </p>
         <p className="text-[14px] text-[#7A6E66] text-center max-w-xs leading-relaxed">
           {isTimeout
-            ? "Claude is processing a complex regulatory analysis and hasn't responded yet. The analysis is still likely running — retry to check, or load a demo to explore the journey format."
+            ? "ASAPIntel is processing a complex regulatory analysis and hasn't responded yet. The analysis is still likely running — retry to check, or load a demo to explore the journey format."
             : "There was a problem reaching the analysis engine. Please check your connection and try again."}
         </p>
         <div className="flex items-center gap-3 mt-2">
@@ -234,7 +234,7 @@ export default function ProcessingPage() {
             >
               <Clock size={15} className="shrink-0 mt-[1px] text-[#A65E46]" />
               <span>
-                Claude is working through a complex scenario — this can take up to 2 minutes for detailed analyses. Hang tight.
+                ASAPIntel is working through a complex scenario — this can take up to 2 minutes for detailed analyses. Hang tight.
               </span>
             </motion.div>
           )}

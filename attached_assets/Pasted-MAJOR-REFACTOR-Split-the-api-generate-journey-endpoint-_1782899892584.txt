@@ -1,0 +1,119 @@
+MAJOR REFACTOR: Split the /api/generate-journey endpoint into multiple sequential Claude API calls instead of one large call. This fixes the timeout and JSON truncation issues.
+
+CURRENT PROBLEM: One API call asks Claude to generate the entire 4-phase journey JSON in a single response. The response is too large (30,000+ characters), causing either truncation (broken JSON) or timeout (120+ seconds).
+
+NEW APPROACH: Make 5 smaller API calls sequentially on the server, each generating one section. Assemble the final JSON on the server and return it to the frontend as one response. The frontend does not change at all - it still makes one fetch call and gets one JSON response.
+
+Here is the new structure for the /api/generate-journey handler:
+
+Step 1 - HEADER CALL (smallest, fastest):
+Prompt: "Given this FDI scenario: {wizardData}. Return ONLY valid JSON with these fields:
+{
+  "scenarioSummary": "one sentence",
+  "overallVerdict": "short verdict",
+  "verdictColor": "green|amber|red",
+  "complexityScore": "LOW|MEDIUM|HIGH",
+  "complexityReason": "one sentence",
+  "topFlags": [{"type":"danger|warning|info","text":"..."}]
+}
+Keep every value to one sentence. Return ONLY the JSON, no markdown."
+max_tokens: 1000
+
+Step 2 - PHASE 1 CALL (Entry Eligibility):
+Prompt: "Given this FDI scenario: {wizardData}. Analyze entry eligibility. Return ONLY valid JSON:
+{
+  "title": "Entry Eligibility",
+  "summary": "2 sentences on eligibility",
+  "route": "Automatic|Government|Hybrid",
+  "routeColor": "green|amber|red",
+  "routeExplanation": "2 sentences on why this route",
+  "landBorderFlag": true/false,
+  "landBorderNote": "explain PN3 and PN2 2026 exception if applicable, null if not",
+  "sectorCap": {"maxAllowed":"...","proposed":"...%","status":"Within Cap|Exceeds Cap|Review Required","statusColor":"green|amber|red","notes":"1 sentence"},
+  "regulatorMap": [{"name":"DPIIT","role":"1 sentence","applicable":true}],
+  "sources": ["document name and section"],
+  "ambiguityFlags": ["1 sentence each"]
+}
+Be concise. Return ONLY the JSON."
+max_tokens: 2000
+
+Step 3 - PHASE 2 CALL (Structuring Requirements):
+Prompt: "Given this FDI scenario: {wizardData}. Analyze structuring requirements. Return ONLY valid JSON:
+{
+  "title": "Structuring Requirements",
+  "summary": "2 sentences",
+  "instrumentAnalysis": {"chosenInstrument":"...","femaClassification":"1 sentence","pricingRule":"1 sentence","validityNote":"1 sentence"},
+  "valuationRequirement": {"required":true/false,"certifiedBy":"...","methodology":"...","validityDays":90,"note":"1 sentence"},
+  "downstreamApplicable": true/false,
+  "downstreamNote": "1 sentence or null",
+  "keyConditions": [{"title":"...","severity":"required|conditional|informational","detail":"1-2 sentences"}],
+  "sources": ["document and section"],
+  "ambiguityFlags": ["1 sentence each"]
+}
+Include 3-5 key conditions maximum. Return ONLY the JSON."
+max_tokens: 2000
+
+Step 4 - PHASE 3 CALL (Compliance Timeline):
+Prompt: "Given this FDI scenario: {wizardData}. Generate the compliance timeline. Return ONLY valid JSON:
+{
+  "title": "Compliance Timeline",
+  "summary": "2 sentences",
+  "cciAssessment": {"applicable":true/false,"verdict":"Below Threshold|Notification Required|Review","verdictColor":"green|amber|red","explanation":"1 sentence"},
+  "timeline": [
+    {"label":"Funds Received","dayOffset":0,"description":"1 sentence","status":"done"},
+    {"label":"FC-GPR Filing","dayOffset":30,"description":"1 sentence","status":"urgent"},
+    {"label":"PAS-3 Filing","dayOffset":30,"description":"1 sentence","status":"upcoming"},
+    {"label":"Share Certificate","dayOffset":60,"description":"1 sentence","status":"upcoming"},
+    {"label":"Allotment Backstop","dayOffset":180,"description":"1 sentence","status":"upcoming"}
+  ],
+  "sources": ["document and section"],
+  "ambiguityFlags": []
+}
+Include 5-6 timeline nodes. Return ONLY the JSON."
+max_tokens: 1500
+
+Step 5 - PHASE 4 CALL (Risks & Next Steps):
+Prompt: "Given this FDI scenario: {wizardData}. Analyze risks and next steps. Return ONLY valid JSON:
+{
+  "title": "Risks & Next Steps",
+  "summary": "2 sentences",
+  "keyRisks": [{"risk":"...","severity":"high|medium|low"}],
+  "nextSteps": [{"step":"...","timeframe":"..."}],
+  "cannotDetermine": ["1 sentence each"],
+  "lawyerNeededFor": ["1 sentence each"],
+  "sources": [],
+  "ambiguityFlags": []
+}
+Include 3-4 risks, 4-5 next steps, 2-3 items in cannotDetermine. Return ONLY the JSON."
+max_tokens: 1500
+
+ASSEMBLY: After all 5 calls complete, assemble the final object:
+const journeyData = {
+  ...headerResult,
+  phase1: phase1Result,
+  phase2: phase2Result,
+  phase3: phase3Result,
+  phase4: phase4Result
+};
+res.json(journeyData);
+
+IMPORTANT IMPLEMENTATION DETAILS:
+
+1. Each call uses the same system prompt with the ground truth regulatory facts.
+
+2. Run calls sequentially (not in parallel) to avoid rate limiting: await call1, then await call2, etc. Total time will be roughly 5 calls x 5-10 seconds each = 25-50 seconds, which is within acceptable range.
+
+3. Each individual call has max_tokens between 1000-2000, so no single response will be truncated.
+
+4. Wrap each call in its own try-catch. If one call fails, retry it once. If it fails again, return whatever phases succeeded and mark the failed phase as null. The frontend should handle null phases gracefully by showing "This section could not be generated. Try again."
+
+5. For each response, strip markdown fences before JSON.parse:
+   rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "").trim()
+
+6. Keep the req.setTimeout and res.setTimeout at 300000 (5 minutes) since 5 sequential calls may take up to a minute total.
+
+7. The frontend fetch call and the processing screen do NOT change. They still make one POST to /api/generate-journey and receive one JSON response. The splitting is entirely server-side.
+
+8. Add a console.log or logger.info before each call: "Generating header...", "Generating phase 1...", "Generating phase 2...", etc. so you can see progress in the server logs.
+
+Also: search the entire frontend for the word "Claude" in any user-facing text and replace with "ASAPIntel". The user must never see "Claude" in the UI.
