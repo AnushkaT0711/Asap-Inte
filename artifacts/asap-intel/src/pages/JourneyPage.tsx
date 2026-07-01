@@ -454,6 +454,15 @@ export default function JourneyPage() {
       if (leftNavRef.current) leftNavRef.current.style.visibility = "hidden";
       if (aiPanelRef.current) aiPanelRef.current.style.visibility = "hidden";
 
+      // Expand the scroll container so html2pdf captures full content height
+      const scroll = scrollRef.current;
+      const prevOverflow = scroll ? scroll.style.overflow : "";
+      const prevHeight = scroll ? scroll.style.height : "";
+      if (scroll) {
+        scroll.style.overflow = "visible";
+        scroll.style.height = "auto";
+      }
+
       const disclaimer = document.createElement("div");
       disclaimer.style.cssText =
         "margin-top: 32px; padding: 12px 16px; border-top: 1px solid #E8E0D8; font-size: 11px; color: #7A6E66; line-height: 1.6;";
@@ -486,6 +495,10 @@ export default function JourneyPage() {
           .save();
       } finally {
         el.removeChild(disclaimer);
+        if (scroll) {
+          scroll.style.overflow = prevOverflow;
+          scroll.style.height = prevHeight;
+        }
         if (leftNavRef.current) leftNavRef.current.style.visibility = "";
         if (aiPanelRef.current) aiPanelRef.current.style.visibility = "";
       }
