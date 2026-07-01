@@ -51,17 +51,17 @@ export interface JourneyData {
     landBorderFlag: boolean;
   };
   phase2: {
-    instrumentAnalysis: string;
-    valuationRequirement: string;
-    keyConditions: string[];
+    instrumentAnalysis: { chosenInstrument: string; femaClassification: string; pricingRule: string; validityNote: string } | string;
+    valuationRequirement: { required: boolean; certifiedBy: string; methodology: string; validityDays: number; note: string } | string;
+    keyConditions: Array<{ title: string; severity: string; detail: string } | string>;
   };
   phase3: {
-    cciAssessment: string;
+    cciAssessment: { applicable: boolean; verdict: string; verdictColor: string; explanation: string } | string;
     timeline: JourneyTimeline[];
   };
   phase4: {
-    keyRisks: string[];
-    nextSteps: string[];
+    keyRisks: Array<{ risk: string; severity: string } | string>;
+    nextSteps: Array<{ step: string; timeframe: string } | string>;
     cannotDetermine: string[];
     lawyerNeededFor: string[];
   };

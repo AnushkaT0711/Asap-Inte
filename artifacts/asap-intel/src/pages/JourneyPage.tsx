@@ -593,18 +593,41 @@ export default function JourneyPage() {
                 {/* Instrument analysis */}
                 <SectionCard>
                   <p className="text-[13px] font-semibold text-[#4A4540] uppercase tracking-wide mb-3">Instrument Analysis</p>
-                  <p className="text-[14px] text-[#4A4540] leading-relaxed">{phase2.instrumentAnalysis}</p>
+                  {typeof phase2.instrumentAnalysis === 'object' && phase2.instrumentAnalysis !== null ? (
+                    <div className="space-y-2">
+                      <p className="text-[14px] font-semibold text-[#02000D]">{phase2.instrumentAnalysis.chosenInstrument}</p>
+                      <div className="space-y-1 text-[13px] text-[#4A4540]">
+                        <p><span className="text-[#7A6E66]">FEMA:</span> {phase2.instrumentAnalysis.femaClassification}</p>
+                        <p><span className="text-[#7A6E66]">Pricing:</span> {phase2.instrumentAnalysis.pricingRule}</p>
+                        <p><span className="text-[#7A6E66]">Note:</span> {phase2.instrumentAnalysis.validityNote}</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-[14px] text-[#4A4540] leading-relaxed">{phase2.instrumentAnalysis as string}</p>
+                  )}
                 </SectionCard>
 
                 {/* Valuation requirement */}
                 <SectionCard className="border-l-4 border-l-[#A65E46]">
                   <div className="flex items-start justify-between gap-3">
-                    <div>
+                    <div className="flex-1">
                       <p className="text-[13px] font-semibold text-[#4A4540] uppercase tracking-wide mb-1.5">Valuation Requirement</p>
-                      <p className="text-[14px] text-[#4A4540] leading-relaxed">{phase2.valuationRequirement}</p>
+                      {typeof phase2.valuationRequirement === 'object' && phase2.valuationRequirement !== null ? (
+                        <div className="space-y-1 text-[13px] text-[#4A4540]">
+                          <p><span className="text-[#7A6E66]">Certified by:</span> {phase2.valuationRequirement.certifiedBy}</p>
+                          <p><span className="text-[#7A6E66]">Methodology:</span> {phase2.valuationRequirement.methodology}</p>
+                          {phase2.valuationRequirement.note && <p className="text-[#4A4540]">{phase2.valuationRequirement.note}</p>}
+                        </div>
+                      ) : (
+                        <p className="text-[14px] text-[#4A4540] leading-relaxed">{phase2.valuationRequirement as string}</p>
+                      )}
                     </div>
                     <div className="shrink-0 bg-[#EBDED4] rounded-[8px] px-3 py-2 text-center">
-                      <p className="text-[22px] font-bold text-[#A65E46]">90</p>
+                      <p className="text-[22px] font-bold text-[#A65E46]">
+                        {typeof phase2.valuationRequirement === 'object' && phase2.valuationRequirement !== null
+                          ? phase2.valuationRequirement.validityDays
+                          : 90}
+                      </p>
                       <p className="text-[10px] text-[#7A6E66] font-medium">day validity</p>
                     </div>
                   </div>
@@ -615,11 +638,16 @@ export default function JourneyPage() {
                   <div>
                     <p className="text-[13px] font-semibold text-[#4A4540] uppercase tracking-wide mb-2">Key Conditions</p>
                     <div className="space-y-2">
-                      {phase2.keyConditions.map((c, i) => (
-                        <AccordionRow key={i} label={c} severity={i === 0 ? "high" : i === 1 ? "medium" : "low"}>
-                          {c}
-                        </AccordionRow>
-                      ))}
+                      {phase2.keyConditions.map((c, i) => {
+                        const label = typeof c === 'object' ? c.title : c;
+                        const body = typeof c === 'object' ? c.detail : c;
+                        const sev = (typeof c === 'object' ? c.severity : (i === 0 ? "high" : i === 1 ? "medium" : "low")) as "high" | "medium" | "low";
+                        return (
+                          <AccordionRow key={i} label={label} severity={sev}>
+                            {body}
+                          </AccordionRow>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -635,7 +663,18 @@ export default function JourneyPage() {
                 {/* CCI */}
                 <SectionCard>
                   <p className="text-[13px] font-semibold text-[#4A4540] uppercase tracking-wide mb-2">CCI Assessment</p>
-                  <p className="text-[14px] text-[#4A4540] leading-relaxed">{phase3.cciAssessment}</p>
+                  {typeof phase3.cciAssessment === 'object' && phase3.cciAssessment !== null ? (
+                    <div className="space-y-2">
+                      <span className={`inline-block text-[11px] font-medium px-2.5 py-0.5 rounded-full ${
+                        phase3.cciAssessment.verdictColor === 'green' ? 'bg-emerald-100 text-emerald-800' :
+                        phase3.cciAssessment.verdictColor === 'red' ? 'bg-red-100 text-red-800' :
+                        'bg-amber-100 text-amber-800'
+                      }`}>{phase3.cciAssessment.verdict}</span>
+                      <p className="text-[14px] text-[#4A4540] leading-relaxed">{phase3.cciAssessment.explanation}</p>
+                    </div>
+                  ) : (
+                    <p className="text-[14px] text-[#4A4540] leading-relaxed">{phase3.cciAssessment as string}</p>
+                  )}
                 </SectionCard>
 
                 {/* Timeline */}
@@ -659,11 +698,15 @@ export default function JourneyPage() {
                   <div>
                     <p className="text-[13px] font-semibold text-[#4A4540] uppercase tracking-wide mb-2">Key Risks</p>
                     <div className="space-y-2">
-                      {phase4.keyRisks.map((r, i) => (
-                        <AccordionRow key={i} label={r} severity={i === 0 ? "high" : "medium"}>
-                          {r}
-                        </AccordionRow>
-                      ))}
+                      {phase4.keyRisks.map((r, i) => {
+                        const label = typeof r === 'object' ? r.risk : r;
+                        const sev = (typeof r === 'object' ? r.severity : (i === 0 ? "high" : "medium")) as "high" | "medium" | "low";
+                        return (
+                          <AccordionRow key={i} label={label} severity={sev}>
+                            {label}
+                          </AccordionRow>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -676,7 +719,12 @@ export default function JourneyPage() {
                       {phase4.nextSteps.map((s, i) => (
                         <li key={i} className="flex gap-3">
                           <span className="w-6 h-6 rounded-full bg-[#07203F] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
-                          <p className="text-[14px] text-[#4A4540] leading-relaxed">{s}</p>
+                          <div>
+                            <p className="text-[14px] text-[#4A4540] leading-relaxed">{typeof s === 'object' ? s.step : s}</p>
+                            {typeof s === 'object' && s.timeframe && (
+                              <p className="text-[12px] text-[#7A6E66] mt-0.5">{s.timeframe}</p>
+                            )}
+                          </div>
                         </li>
                       ))}
                     </ol>

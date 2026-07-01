@@ -33,20 +33,33 @@ export const goldenPathJourney: JourneyData = {
     landBorderFlag: false,
   },
   phase2: {
-    instrumentAnalysis:
-      "CCPS (Compulsorily Convertible Preference Shares) is a valid capital instrument under FEMA NDI Rules 2019. It is classified as equity for FDI reporting purposes. Conversion price must be locked at issuance and comply with FEMA pricing guidelines.",
-    valuationRequirement:
-      "A valuation certificate from a SEBI-registered Merchant Banker or Chartered Accountant using DCF or a comparable internationally accepted methodology is mandatory. The certificate must be valid (typically 90 days) as of the date of allotment.",
+    instrumentAnalysis: {
+      chosenInstrument: "CCPS (Compulsorily Convertible Preference Shares)",
+      femaClassification: "Classified as equity under FEMA NDI Rules 2019",
+      pricingRule: "Must be at or above Fair Market Value at issuance",
+      validityNote: "Conversion terms must be fixed at issuance; no floating rate",
+    },
+    valuationRequirement: {
+      required: true,
+      certifiedBy: "SEBI-registered Merchant Banker or CA",
+      methodology: "DCF or internationally accepted comparable methodology",
+      validityDays: 90,
+      note: "Certificate must be valid as of allotment date; coordinate timing carefully",
+    },
     keyConditions: [
-      "Issue price of CCPS must be at or above Fair Market Value as certified by a SEBI-registered Merchant Banker",
-      "Conversion ratio and terms must be fixed at time of issuance — no floating rate conversion permitted",
-      "FC-GPR (Form for reporting foreign inward remittance) must be filed within 30 days of allotment on RBI FIRMS portal",
-      "Downstream investment rules apply if the Indian investee entity subsequently invests in another Indian entity",
+      { title: "FMV pricing compliance", severity: "required", detail: "Issue price of CCPS must be at or above Fair Market Value as certified by a SEBI-registered Merchant Banker" },
+      { title: "Fixed conversion terms", severity: "required", detail: "Conversion ratio and terms must be fixed at time of issuance — no floating rate conversion permitted" },
+      { title: "FC-GPR filing", severity: "required", detail: "FC-GPR must be filed within 30 days of allotment on RBI FIRMS portal" },
+      { title: "Downstream investment rules", severity: "conditional", detail: "Downstream investment rules apply if the Indian investee entity subsequently invests in another Indian entity" },
     ],
   },
   phase3: {
-    cciAssessment:
-      "Deal value of USD 6M is below the CCI notification threshold (INR 2,000 Cr combined assets or INR 6,000 Cr combined turnover). CCI pre-approval is not required for this transaction.",
+    cciAssessment: {
+      applicable: false,
+      verdict: "Below Threshold",
+      verdictColor: "green",
+      explanation: "Deal value of USD 6M is below CCI notification threshold; no pre-approval required",
+    },
     timeline: [
       {
         label: "Funds Received",
@@ -84,21 +97,21 @@ export const goldenPathJourney: JourneyData = {
   },
   phase4: {
     keyRisks: [
-      "Missing the 30-day FC-GPR deadline triggers FEMA compounding penalties calculated on the amount of foreign investment",
-      "Valuation certificate expiry before allotment date invalidates the pricing compliance — a fresh certificate is required",
-      "If fintech activity includes payment aggregation, a separate RBI Payment Aggregator licence application will be required regardless of FDI approval",
-      "CCPS conversion terms that embed optionality (investor put options) may be re-characterised as debt under FEMA, requiring restructuring",
+      { risk: "Missing FC-GPR 30-day deadline triggers FEMA compounding penalties", severity: "high" },
+      { risk: "Valuation certificate expiry before allotment invalidates pricing compliance", severity: "high" },
+      { risk: "Fintech payment aggregation activity may require separate RBI PA licence", severity: "medium" },
+      { risk: "CCPS put options may be re-characterised as debt under FEMA", severity: "medium" },
     ],
     nextSteps: [
-      "Engage a qualified Indian corporate law firm with FEMA and capital markets expertise immediately",
-      "Obtain a fresh valuation certificate from a SEBI-registered Merchant Banker before allotment",
-      "Prepare FC-GPR documentation package: share allotment resolution, valuation certificate, KYC of foreign investor, FIRC copy",
-      "Assess whether the fintech business activity triggers RBI PA/PG licensing — engage RBI counsel in parallel",
+      { step: "Engage Indian corporate law firm with FEMA expertise", timeframe: "Immediately" },
+      { step: "Obtain valuation certificate from SEBI-registered Merchant Banker", timeframe: "Before allotment" },
+      { step: "Prepare FC-GPR documentation package (allotment resolution, valuation cert, KYC, FIRC)", timeframe: "Within 30 days of allotment" },
+      { step: "Assess whether fintech activity triggers RBI PA/PG licensing", timeframe: "Before signing term sheet" },
     ],
     cannotDetermine: [
-      "Whether specific fintech activity constitutes 'payment aggregation' under RBI PA Guidelines 2020 — requires detailed product-level legal review",
-      "Exact compounding penalty quantum if FC-GPR deadline is missed — depends on RBI Compounding Authority assessment",
-      "Whether the CCPS conversion terms will survive FEMA scrutiny without restructuring — requires legal opinion on instrument design",
+      "Whether specific fintech activity constitutes payment aggregation under RBI PA Guidelines 2020",
+      "Exact compounding penalty quantum if FC-GPR deadline is missed",
+      "Whether CCPS conversion terms will survive FEMA scrutiny without restructuring",
     ],
     lawyerNeededFor: [
       "Drafting CCPS subscription agreement and shareholders agreement with FEMA-compliant terms",
