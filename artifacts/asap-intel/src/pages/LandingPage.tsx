@@ -32,7 +32,7 @@ export default function LandingPage() {
           <div className="max-w-[680px] mx-auto px-6 md:px-12 w-full text-center">
 
             <span className="inline-block bg-white/12 text-white rounded-full text-[12px] px-4 py-[5px]">
-              India FDI Compliance Intelligence
+              FDI Compliance Intelligence
             </span>
 
             <h1 className="text-white mt-[18px]">
