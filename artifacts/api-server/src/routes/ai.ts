@@ -18,6 +18,8 @@ ${FACTS_JSON}
 
 You MUST return ONLY valid JSON. No markdown fences, no explanation, no extra text before or after the JSON.`;
 
+const STRICT_BREVITY = `STRICT RULE: Your response must be under 800 tokens. Use maximum 10 words per string value. No long sentences. No paragraphs. Be telegraphic.\n\n`;
+
 const CHAT_SYSTEM_PROMPT = `You are ASAPIntel, an FDI regulatory intelligence assistant for India.
 You are answering follow-up questions about a specific FDI compliance scenario that has already been analyzed.
 Use the journey context provided to give precise, accurate answers.
@@ -70,7 +72,7 @@ async function callWithRetry(
 }
 
 router.post("/generate-journey", async (req, res) => {
-  req.setTimeout(300000); // 5 minutes
+  req.setTimeout(300000);
   res.setTimeout(300000);
 
   const { wizardData } = req.body as { wizardData: Record<string, unknown> };
@@ -86,136 +88,140 @@ router.post("/generate-journey", async (req, res) => {
   };
 
   // ── CALL 1: HEADER ──────────────────────────────────────────────────────────
-  const headerPrompt = `Given this FDI scenario:
+  const headerPrompt = `${STRICT_BREVITY}Given this FDI scenario:
 ${scenario}
 
-Return ONLY valid JSON with exactly these fields:
+Return ONLY valid JSON:
 {
-  "scenarioSummary": "2-3 sentences describing the deal and its primary regulatory significance",
+  "scenarioSummary": "one sentence, max 20 words",
   "overallVerdict": "PERMITTED | CONDITIONAL | RESTRICTED | PROHIBITED",
   "verdictColor": "green | amber | red",
   "complexityScore": "LOW | MEDIUM | HIGH",
-  "complexityReason": "1-2 sentences explaining why",
-  "topFlags": [{"type":"danger|warning|info","text":"short flag text"}]
+  "complexityReason": "max 10 words",
+  "topFlags": ["max 8 words each, 2-4 items"]
 }
-Include 2-4 topFlags. Return ONLY the JSON.`;
+Return ONLY the JSON.`;
 
-  const header = await callWithRetry(BASE_SYSTEM_PROMPT, headerPrompt, 1000, "header", log);
+  const header = await callWithRetry(BASE_SYSTEM_PROMPT, headerPrompt, 500, "header", log);
 
   // ── CALL 2: PHASE 1 — Entry Eligibility ─────────────────────────────────────
-  const phase1Prompt = `Given this FDI scenario:
+  const phase1Prompt = `${STRICT_BREVITY}Given this FDI scenario:
 ${scenario}
 
 Analyze entry eligibility. Return ONLY valid JSON:
 {
   "title": "Entry Eligibility",
-  "summary": "3-4 sentences on eligibility for this specific scenario",
+  "summary": "max 25 words",
   "route": "Automatic | Government | Hybrid",
   "routeColor": "green | amber | red",
-  "routeExplanation": "2-3 sentences on why this route applies, cite the specific policy paragraph and any conditions",
+  "routeExplanation": "max 15 words citing specific policy",
   "landBorderFlag": true,
-  "landBorderNote": "explain PN3 and PN2 2026 exception if applicable, or null if not",
+  "landBorderNote": "max 10 words or null",
   "sectorCap": {
-    "maxAllowed": "percentage string e.g. '100%'",
-    "proposed": "percentage string from wizardData",
+    "maxAllowed": "e.g. 100%",
+    "proposed": "e.g. 40%",
     "status": "Within Cap | Exceeds Cap | Review Required",
     "statusColor": "green | amber | red",
-    "notes": "explain the cap history, recent changes, and implications for future stake increases"
+    "notes": "max 15 words on cap and implications"
   },
   "regulatorMap": [
-    {"name": "DPIIT", "role": "what this regulator will require from THIS investor", "applicable": true}
+    {"name": "DPIIT", "applicable": true},
+    {"name": "RBI / FEMA", "applicable": true},
+    {"name": "SEBI", "applicable": false},
+    {"name": "CCI", "applicable": false},
+    {"name": "Sector Regulator", "applicable": false}
   ],
-  "sources": ["document name and paragraph number"],
-  "ambiguityFlags": ["1 sentence each where genuine interpretive uncertainty exists"]
+  "sources": ["max 3 items, document name and section only"],
+  "ambiguityFlags": ["max 2 items, max 8 words each"]
 }
-Include all applicable regulators in regulatorMap. Include 1-2 ambiguityFlags. Return ONLY the JSON.`;
+Return ALL five regulatorMap entries. Return ONLY the JSON.`;
 
-  const phase1 = await callWithRetry(BASE_SYSTEM_PROMPT, phase1Prompt, 2000, "phase 1", log);
+  const phase1 = await callWithRetry(BASE_SYSTEM_PROMPT, phase1Prompt, 1200, "phase 1", log);
 
   // ── CALL 3: PHASE 2 — Structuring Requirements ──────────────────────────────
-  const phase2Prompt = `Given this FDI scenario:
+  const phase2Prompt = `${STRICT_BREVITY}Given this FDI scenario:
 ${scenario}
 
 Analyze structuring requirements. Return ONLY valid JSON:
 {
   "title": "Structuring Requirements",
-  "summary": "3-4 sentences on structuring requirements for this specific scenario",
+  "summary": "max 25 words",
   "instrumentAnalysis": {
     "chosenInstrument": "instrument name",
-    "femaClassification": "FEMA classification and implications",
-    "pricingRule": "applicable pricing rule and methodology",
-    "validityNote": "1-2 sentences on common pitfalls"
+    "femaClassification": "max 10 words",
+    "pricingRule": "max 10 words",
+    "validityNote": "max 10 words"
   },
   "valuationRequirement": {
     "required": true,
     "certifiedBy": "CA | Registered Valuer | Investment Banker",
     "methodology": "DCF | NAV | market price",
     "validityDays": 90,
-    "note": "explain the 90-day validity trap and coordination with allotment timing"
+    "note": "max 10 words on 90-day validity"
   },
   "downstreamApplicable": false,
-  "downstreamNote": "1 sentence if applicable, or null",
+  "downstreamNote": "max 10 words or null",
   "keyConditions": [
-    {"title": "condition name", "severity": "required | conditional | informational", "detail": "1-2 sentences explaining the condition and its implications"}
+    {"title": "max 5 words", "severity": "required | conditional | informational", "detail": "max 15 words"}
   ],
-  "sources": ["document and section"],
-  "ambiguityFlags": ["1 sentence each"]
+  "sources": ["max 3 items, document name and section only"],
+  "ambiguityFlags": ["max 2 items, max 8 words each"]
 }
-Include 4-6 keyConditions covering ALL applicable regulators. Return ONLY the JSON.`;
+Include 4-6 keyConditions. Return ONLY the JSON.`;
 
-  const phase2 = await callWithRetry(BASE_SYSTEM_PROMPT, phase2Prompt, 2000, "phase 2", log);
+  const phase2 = await callWithRetry(BASE_SYSTEM_PROMPT, phase2Prompt, 1200, "phase 2", log);
 
   // ── CALL 4: PHASE 3 — Compliance Timeline ───────────────────────────────────
-  const phase3Prompt = `Given this FDI scenario:
+  const phase3Prompt = `${STRICT_BREVITY}Given this FDI scenario:
 ${scenario}
 
-Generate the compliance timeline. Return ONLY valid JSON:
+Generate compliance timeline. Return ONLY valid JSON:
 {
   "title": "Compliance Timeline",
-  "summary": "3-4 sentences on the compliance obligations and key deadlines",
+  "summary": "max 25 words",
   "cciAssessment": {
     "applicable": false,
     "verdict": "Below Threshold | Notification Required | Review",
     "verdictColor": "green | amber | red",
-    "explanation": "1-2 sentences on CCI threshold analysis for this specific deal size and sector"
+    "explanation": "max 15 words on CCI threshold"
   },
   "timeline": [
-    {"label": "Funds Received", "dayOffset": 0, "description": "1 sentence", "status": "done", "deadline": "Day 0", "authority": "RBI", "mandatory": true},
-    {"label": "FC-GPR Filing", "dayOffset": 30, "description": "1 sentence", "status": "urgent", "deadline": "Within 30 days of allotment", "authority": "RBI", "mandatory": true},
-    {"label": "PAS-3 Filing", "dayOffset": 30, "description": "1 sentence", "status": "urgent", "deadline": "Within 30 days of allotment", "authority": "MCA", "mandatory": true},
-    {"label": "Share Certificate", "dayOffset": 60, "description": "1 sentence", "status": "upcoming", "deadline": "Within 60 days", "authority": "Company", "mandatory": true},
-    {"label": "Allotment Backstop", "dayOffset": 180, "description": "1 sentence", "status": "upcoming", "deadline": "Within 180 days of remittance", "authority": "RBI", "mandatory": true},
-    {"label": "FLA Return", "dayOffset": 365, "description": "1 sentence", "status": "upcoming", "deadline": "July 15 annually", "authority": "RBI", "mandatory": true}
+    {"label": "Funds Received", "dayOffset": 0, "description": "max 8 words", "status": "done", "deadline": "Day 0", "authority": "RBI", "mandatory": true},
+    {"label": "FC-GPR Filing", "dayOffset": 30, "description": "max 8 words", "status": "urgent", "deadline": "Within 30 days", "authority": "RBI", "mandatory": true},
+    {"label": "PAS-3 Filing", "dayOffset": 30, "description": "max 8 words", "status": "urgent", "deadline": "Within 30 days", "authority": "MCA", "mandatory": true},
+    {"label": "Share Certificate", "dayOffset": 60, "description": "max 8 words", "status": "upcoming", "deadline": "Within 60 days", "authority": "Company", "mandatory": true},
+    {"label": "Allotment Backstop", "dayOffset": 180, "description": "max 8 words", "status": "upcoming", "deadline": "Within 180 days", "authority": "RBI", "mandatory": true},
+    {"label": "FLA Return", "dayOffset": 365, "description": "max 8 words", "status": "upcoming", "deadline": "July 15 annually", "authority": "RBI", "mandatory": true}
   ],
-  "sources": ["document and section"],
+  "sources": ["max 3 items"],
   "ambiguityFlags": []
 }
-Include 6-8 timeline nodes ordered by dayOffset. Add sector-specific filings if applicable. Return ONLY the JSON.`;
+Include 6-8 timeline nodes ordered by dayOffset. Return ONLY the JSON.`;
 
-  const phase3 = await callWithRetry(BASE_SYSTEM_PROMPT, phase3Prompt, 1500, "phase 3", log);
+  const phase3 = await callWithRetry(BASE_SYSTEM_PROMPT, phase3Prompt, 1000, "phase 3", log);
 
   // ── CALL 5: PHASE 4 — Risks & Next Steps ────────────────────────────────────
-  const phase4Prompt = `Given this FDI scenario:
+  const phase4Prompt = `${STRICT_BREVITY}Given this FDI scenario:
 ${scenario}
 
 Analyze risks and next steps. Return ONLY valid JSON:
 {
   "title": "Risks & Next Steps",
-  "summary": "3-4 sentences summarizing the key risk profile and recommended path forward",
+  "summary": "max 25 words",
   "keyRisks": [
-    {"risk": "detailed paragraph explaining the specific risk for this scenario and what could go wrong", "severity": "high | medium | low"}
+    {"risk": "max 15 words describing risk", "severity": "high | medium | low"}
   ],
   "nextSteps": [
-    {"step": "concrete action item", "timeframe": "e.g. 'Before signing term sheet'"}
+    {"step": "max 10 words", "timeframe": "e.g. Before signing term sheet"}
   ],
-  "cannotDetermine": ["1-2 sentences each — items that genuinely require human legal judgment for this specific scenario"],
-  "lawyerNeededFor": ["specify type of lawyer and exact purpose"],
+  "cannotDetermine": ["max 10 words each"],
+  "lawyerNeededFor": ["max 10 words each, specify lawyer type"],
   "sources": [],
   "ambiguityFlags": []
 }
-Include 4-5 keyRisks, 5-6 nextSteps, 3-4 cannotDetermine items. Return ONLY the JSON.`;
+Include 4-5 keyRisks, 5-6 nextSteps, 3-4 cannotDetermine, 3-4 lawyerNeededFor. Return ONLY the JSON.`;
 
-  const phase4 = await callWithRetry(BASE_SYSTEM_PROMPT, phase4Prompt, 1500, "phase 4", log);
+  const phase4 = await callWithRetry(BASE_SYSTEM_PROMPT, phase4Prompt, 1000, "phase 4", log);
 
   log.info("All phases complete — assembling journey response");
 

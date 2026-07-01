@@ -551,7 +551,8 @@ export default function JourneyPage() {
                   <p className="text-[13px] font-semibold text-[#4A4540] uppercase tracking-wide mb-3">Regulator Map</p>
                   <div className="flex flex-wrap gap-2">
                     {ALL_REGULATORS.map(reg => {
-                      const active = phase1.regulatorMap.includes(reg);
+                      const entry = phase1.regulatorMap.find(r => r.name === reg);
+                      const active = entry?.applicable ?? false;
                       return (
                         <span key={reg} className={`text-[12px] font-medium px-3 py-1 rounded-full border ${
                           active

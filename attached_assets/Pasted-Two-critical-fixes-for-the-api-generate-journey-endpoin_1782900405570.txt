@@ -1,0 +1,51 @@
+Two critical fixes for the /api/generate-journey endpoint:
+
+FIX 1 - FIND AND INCREASE THE 120-SECOND PROXY TIMEOUT:
+
+The connection is being killed at exactly 120 seconds. This timeout is NOT in Express - it is in the Vite dev server proxy configuration.
+
+Search for the proxy configuration. It is likely in one of these files:
+- vite.config.ts (look for "proxy" in the server config)
+- any reverse proxy config file in the project
+
+When you find the proxy config for /api, add a timeout of 300000 (5 minutes). For example in vite.config.ts:
+
+server: {
+  proxy: {
+    '/api': {
+      target: 'http://localhost:8080',
+      timeout: 300000,
+      proxyTimeout: 300000,
+    }
+  }
+}
+
+If the proxy config uses http-proxy or http-proxy-middleware, the property names might be "timeout" and "proxyTimeout". Set both to 300000.
+
+Also check if there is a server.timeout or keepAliveTimeout being set on the Express http server. Search the api-server source for ".timeout" and increase any value found to 300000.
+
+FIX 2 - MAKE EACH CLAUDE CALL MUCH SHORTER:
+
+The individual phase calls are STILL generating too much text. Claude is writing 7000+ characters for a single phase. Fix this by:
+
+A) Reduce max_tokens for each call:
+- Header call: max_tokens 500
+- Phase 1 call: max_tokens 1200
+- Phase 2 call: max_tokens 1200
+- Phase 3 call: max_tokens 1000
+- Phase 4 call: max_tokens 1000
+
+B) Add this line to EVERY individual prompt, right at the start before any other instruction:
+"STRICT RULE: Your response must be under 800 tokens. Use maximum 10 words per string value. No long sentences. No paragraphs. Be telegraphic."
+
+C) Simplify the Phase 1 regulatorMap. Instead of asking Claude to explain each regulator's role in a sentence, change the schema to:
+"regulatorMap": [{"name":"DPIIT","applicable":true},{"name":"RBI / FEMA","applicable":true},{"name":"SEBI","applicable":false},{"name":"CCI","applicable":true},{"name":"Sector Regulator","applicable":false}]
+Remove the "role" field from regulatorMap entirely. This alone saves hundreds of tokens.
+
+D) For sources arrays, limit to maximum 3 items per phase. Add to each prompt: "sources: maximum 3 items, just document name and section number, no explanations."
+
+E) For ambiguityFlags, limit to maximum 2 items per phase. Add: "ambiguityFlags: maximum 2 items, 5-8 words each."
+
+F) Remove the "role" description from regulatorMap in the frontend rendering too - just show the regulator name and whether it is applicable or not.
+
+After making these changes, rebuild the api-server and restart.
