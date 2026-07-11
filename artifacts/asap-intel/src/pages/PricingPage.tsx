@@ -216,9 +216,9 @@ export default function PricingPage() {
               name="Dashboard"
               badge="Most Popular"
               priceMonthly="$199/mo"
-              priceAnnual="$1,990/yr"
-              priceAnnualStrike="$2,388"
-              priceAnnualSaving="save $398/yr"
+              priceAnnual="$165/mo"
+              priceAnnualStrike="$199/mo"
+              priceAnnualSaving="Save 17%"
               subtitle="For funds and corporates running regular India entry analysis."
               features={[
                 { text: "Unlimited journeys" },
@@ -240,9 +240,9 @@ export default function PricingPage() {
               tier="all_access"
               name="All Access"
               priceMonthly="$449/mo"
-              priceAnnual="$4,490/yr"
-              priceAnnualStrike="$5,388"
-              priceAnnualSaving="save $898/yr"
+              priceAnnual="$373/mo"
+              priceAnnualStrike="$449/mo"
+              priceAnnualSaving="Save 17%"
               subtitle="For teams embedding ASAPIntel into their own workflow tools."
               features={[
                 { text: "Everything in Dashboard" },

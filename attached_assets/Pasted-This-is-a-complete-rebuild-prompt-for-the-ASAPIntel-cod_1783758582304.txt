@@ -1,0 +1,363 @@
+This is a complete rebuild prompt for the ASAPIntel codebase. 
+Apply every change listed below. Work through each section 
+completely before moving to the next. Do not change anything 
+not listed here.
+
+===================================================
+SECTION 1 — GLOBAL RULES (apply across entire codebase)
+===================================================
+
+1A — REMOVE REFERRAL FEE LANGUAGE
+Search the entire codebase for every instance of the phrase 
+"referral fee" and delete it along with the containing 
+sentence or line.
+
+Also specifically remove this line wherever it appears:
+"Our referral fee is charged to the law partner, not to you."
+
+This phrase must appear zero times anywhere in the codebase 
+after this change. Check all pages, components, and strings.
+
+1B — REMOVE API FROM MAIN NAVIGATION
+Remove the "API" link from the top navigation bar on every 
+page of the site.
+
+The final top navigation must be exactly:
+How It Works | For Advisory Firms | Pricing
+with Sign In and Start Assessment buttons on the right.
+
+Do not add any replacement item. Just remove API from nav.
+
+===================================================
+SECTION 2 — HOMEPAGE
+===================================================
+
+2A — TAGLINE CHANGE IN HOW IT WORKS SECTION
+Find the line: 
+"No law firm. No waiting weeks. Just structured 
+regulatory intelligence."
+
+Replace it with: 
+"Know your position before the first call."
+
+2B — STATISTICS BAR
+The statistics bar showing the FDI headline number must 
+display: USD 81B with source attribution: 
+"Source: DPIIT FDI Fact Sheet FY2024-25, PIB Release"
+
+Do not change any other element on the homepage.
+
+===================================================
+SECTION 3 — PRICING PAGE
+===================================================
+
+The pricing page must match this structure exactly.
+Keep the Monthly / Annual toggle. Annual shows "Save 17%".
+
+Page heading: "Choose your plan"
+Subheading: "Preliminary FDI intelligence before you 
+engage counsel."
+
+CARD 1 — FREE
+Label: FREE
+Price: $0
+Includes:
+- 2 FDI intelligence journeys
+- Full dashboard access
+- AI Q&A on your journeys
+- No API access (greyed out, not a checkmark)
+CTA: "Current Plan" button, greyed out, not clickable
+
+CARD 2 — DASHBOARD
+Badge: MOST POPULAR
+Label: DASHBOARD
+Price monthly: $199 /mo
+Price annual: $165 /mo
+Description: "For funds and corporates running regular 
+India entry analysis."
+Includes:
+- Unlimited journeys
+- Full dashboard + compliance calendar
+- AI Q&A on every journey
+- Verified Law Partner routing
+- No API access (greyed out, not a checkmark)
+CTA button: Subscribe (dark navy #07203F)
+
+CARD 3 — ALL ACCESS
+Label: ALL ACCESS
+Price monthly: $449 /mo
+Price annual: $373 /mo
+Description: "For teams embedding ASAPIntel into their 
+own workflow tools."
+Includes:
+- Everything in Dashboard
+- API key generation
+- API reference documentation
+- Priority Verified Law Partner routing
+CTA button: Subscribe (terracotta #A65E46)
+
+===================================================
+SECTION 4 — PROCESSING SCREEN
+===================================================
+
+The processing screen at /processing currently shows one 
+static bullet and a progress bar. Replace the content 
+area with 8 sequential animated status lines.
+
+Each line appears one at a time with a 1.8 second interval 
+between appearances. While a line is loading it shows a 
+small animated spinning dot before the text. When the next 
+line appears, the previous line's dot switches to a 
+static checkmark.
+
+Lines appear in this order:
+
+1. Reading investor profile against DPIIT Consolidated 
+   FDI Policy 2020...
+2. Checking sectoral FDI cap and automatic route 
+   eligibility...
+3. Scanning RBI Master Directions for instrument 
+   structuring requirements...
+4. Running Press Note 3 land-border country screening...
+5. Cross-referencing SEBI FPI registration criteria...
+6. Assessing CCI merger control threshold applicability...
+7. Compiling compliance timeline and filing obligations...
+8. Generating source-cited intelligence brief...
+
+The progress bar fills gradually across the full duration 
+of all 8 steps completing.
+
+After the 8th line completes and the progress bar reaches 
+100%, redirect automatically to the journey output page.
+
+Keep the existing headline "Analyzing Your Investment 
+Scenario" and the existing subtext about reasoning across 
+six regulatory frameworks. Do not change those.
+
+===================================================
+SECTION 5 — JOURNEY OUTPUT — FREE TIER PAYWALL
+===================================================
+
+When a Free plan user reaches the journey output page 
+after completing the intake form, they see:
+
+- Phase 1 Entry Eligibility: displayed in full
+  (route determination, FDI cap, PN3 flag if applicable, 
+  regulator map)
+
+- Between Phase 1 and Phase 2, insert a paywall 
+  intercept card with:
+  Heading: "Your full compliance brief is ready."
+  Subtext: "Unlock Phase 2 structuring requirements, 
+  compliance timeline, risks and next steps, and 
+  Verified Law Partner access."
+  Two buttons side by side:
+  Button 1: "Dashboard Plan — $199/mo" (navy)
+  Button 2: "All Access — $449/mo" (terracotta)
+
+- Phase 2, Phase 3, and Phase 4 content below the 
+  intercept card should be blurred and not readable.
+
+- The AI Q&A panel "Ask About Your Analysis" on the 
+  right side must be hidden entirely for Free users. 
+  Do not show a locked version. Just hide it.
+
+Paid users (Dashboard and All Access) see all phases 
+and the AI Q&A panel as normal.
+
+===================================================
+SECTION 6 — DASHBOARD
+===================================================
+
+6A — LABEL CHANGES ONLY
+On the dashboard at /dashboard make these two text 
+changes only:
+
+Change "Active Investments Tracked" to 
+"Analyses Completed"
+
+Change "Upcoming Filing Deadlines" to 
+"Filing Obligations from Your Analyses"
+
+Do not change any other text, data, layout, or 
+functionality on the dashboard.
+
+6B — SIDEBAR NAVIGATION
+If a "Compliance Calendar" link exists in the dashboard 
+left sidebar, remove it. The sidebar should not contain 
+a Compliance Calendar item.
+
+If a /dashboard/calendar page was created at any point, 
+delete it entirely.
+
+===================================================
+SECTION 7 — FOR ADVISORY FIRMS PAGE
+===================================================
+
+Build the complete /advisory-firms page. 
+Use brand colors throughout: 
+Navy #07203F, Terracotta #A65E46, Cream #EBDED4, 
+Salmon #D9AA90.
+
+SECTION 7A — HERO
+Background: navy #07203F
+Heading (large, white): 
+"Reach Pre-Qualified Foreign Investors. Without the 
+Business Development Cost."
+Subheading (cream, smaller): 
+"ASAPIntel routes inbound FDI mandates directly to 
+verified Indian law firms after the investor has 
+completed their intelligence journey and confirmed 
+they need counsel."
+CTA button (terracotta): "Apply for Verified Partner 
+Listing"
+Anchor this button to the application form section 
+below.
+
+SECTION 7B — HOW IT WORKS FOR FIRMS
+Background: cream #EBDED4
+Heading: "How the Panel Works"
+Three numbered steps displayed in a horizontal row:
+
+Step 1
+Title: "Investor completes FDI intelligence journey"
+Text: "They see your firm only after completing a full 
+regulatory assessment and reading What You Need a 
+Lawyer For."
+
+Step 2
+Title: "ASAPIntel matches based on sector and need"
+Text: "Matching is based on the investor's sector, 
+transaction type, and the specific counsel flags raised 
+in their journey output."
+
+Step 3
+Title: "Warm introduction with full context"
+Text: "The investor arrives with their scenario summary, 
+compliance gaps identified, and questions pre-formed. 
+No cold enquiries."
+
+SECTION 7C — WHAT IS INCLUDED
+Background: white
+Heading: "Verified Law Partner Listing Includes"
+Two column layout.
+
+Left column — 6 benefit lines with checkmarks:
+- Profile listing on the Verified Law Partner panel
+- Inbound mandate routing from pre-qualified investors
+- Investor scenario summary shared before introduction
+- Sector and transaction type filtering
+- Response time display on your profile
+- Listing visibility to all active Dashboard and 
+  All Access investors
+
+Right column — Pricing card (background navy #07203F, 
+white text):
+Label: VERIFIED LAW PARTNER
+Price: INR 1,26,000 / year
+Subtext: "One annual listing fee. No per-referral 
+charges. No commission on mandates."
+CTA button (terracotta): "Apply Now"
+Below CTA in small light grey text:
+"Applications reviewed within 5 business days."
+
+SECTION 7D — ELIGIBILITY
+Background: cream #EBDED4
+Heading: "Who Can Apply"
+Three criteria displayed as cards in a horizontal row:
+
+Card 1: "Indian-registered corporate law firm with 
+active FEMA / FDI practice"
+
+Card 2: "Minimum 3 years of cross-border transaction 
+experience"
+
+Card 3: "Minimum 2 dedicated FEMA-qualified 
+practitioners on the team"
+
+Below the three cards, one centered line in small text:
+"ASAPIntel does not provide legal advice. The panel 
+connects investors with independent qualified 
+practitioners."
+
+SECTION 7E — APPLICATION FORM
+Background: white
+Heading: "Apply for Verified Partner Listing"
+Subheading: "We review all applications within 
+5 business days."
+
+Form fields stacked vertically, full width:
+
+- Firm Name (text input, required)
+- City (text input, required)
+- Primary Contact Name (text input, required)
+- Contact Email (email input, required)
+- Years of FEMA / FDI Practice (number input, required)
+- Number of FEMA-Qualified Practitioners (number input, 
+  required)
+- Key Practice Areas (multi-select checkboxes, at least 
+  one required):
+  Inbound FDI
+  Outbound FDI
+  SEBI / FPI
+  PN3 Government Approvals
+  Fintech Regulatory
+  M&A and Restructuring
+- Brief Firm Description (textarea, max 300 characters, 
+  show live character counter below the field)
+
+Submit button (full width, terracotta #A65E46):
+"Submit Application"
+
+Below submit button in small grey text:
+"By submitting this form you confirm the information 
+provided is accurate. ASAPIntel will contact you at 
+the email provided."
+
+On submit, do not send to any backend. Show this inline 
+success message replacing the form:
+"Application received. We will review and contact you 
+at [insert the email the user entered] within 
+5 business days."
+
+===================================================
+SECTION 8 — DEVELOPERS / API PAGE
+===================================================
+
+8A — WHAT YOU CAN BUILD SECTION
+Add a third card in the "What you can build" section 
+alongside the existing Route & Cap Intelligence and 
+Compliance Timeline cards.
+
+Card title: Compliance Calendar
+Card text: "Aggregate all filing deadlines across your 
+India investment portfolio into a single calendar feed, 
+ordered by urgency and authority."
+
+Style it identically to the two existing cards.
+
+8B — ENDPOINTS SECTION
+Add one new endpoint entry in the Endpoints list. 
+Insert it between the existing 
+GET /v1/journeys/{id}/timeline 
+and 
+POST /v1/journeys/{id}/chat entries.
+
+GET /v1/calendar
+Right-side description: 
+"Return all filing obligations across the authenticated 
+account ordered by deadline"
+
+Style it identically to the other GET endpoint entries 
+with the green GET badge.
+
+The existing footer note on the developers page 
+"API endpoints shown are illustrative. This prototype 
+demonstrates the API surface; live API access is not 
+available in this demo." must remain unchanged.
+
+===================================================
+FINAL VERIFICATION CHECKLIST
+===================================================
+
+After

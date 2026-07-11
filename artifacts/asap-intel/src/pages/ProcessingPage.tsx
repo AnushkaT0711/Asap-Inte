@@ -1,25 +1,22 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
-import { motion, AnimatePresence } from "framer-motion";
-import { Shield, AlertTriangle, Clock } from "lucide-react";
+import { motion } from "framer-motion";
+import { Shield, AlertTriangle, Clock, Check } from "lucide-react";
 import { useAppContext } from "../context/AppContext";
 import { goldenPathJourney } from "@/lib/goldenPathJourney";
 
-const REASONING_MESSAGES = [
-  "Reading your investor profile against DPIIT's Consolidated FDI Policy...",
-  "Cross-referencing FEMA rules with your chosen instrument — this is where most investors get surprised...",
-  "Checking if your sector has hidden licensing requirements beyond the FDI cap...",
-  "Mapping the 30-day, 90-day, and 180-day compliance clocks that start the moment your funds land...",
-  "Identifying where regulations from different bodies contradict each other — these are your ambiguity flags...",
-  "Building your personalized compliance timeline. Almost there...",
-  "One last check — scanning for any CCI merger control implications...",
-  "Structuring your FDI intelligence journey...",
+const STATUS_LINES = [
+  "Reading investor profile against DPIIT Consolidated FDI Policy 2020...",
+  "Checking sectoral FDI cap and automatic route eligibility...",
+  "Scanning RBI Master Directions for instrument structuring requirements...",
+  "Running Press Note 3 land-border country screening...",
+  "Cross-referencing SEBI FPI registration criteria...",
+  "Assessing CCI merger control threshold applicability...",
+  "Compiling compliance timeline and filing obligations...",
+  "Generating source-cited intelligence brief...",
 ];
 
-const MSG_INTERVAL_MS = 3000;
-const MIN_DISPLAY_MS = 8000;
-const PROGRESS_DURATION_MS = 120_000;
-const SLOW_THRESHOLD_MS = 30_000;
+const STEP_INTERVAL_MS = 1800;
 const FETCH_TIMEOUT_MS = 130_000;
 
 type ErrorKind = "timeout" | "network";
@@ -28,12 +25,10 @@ export default function ProcessingPage() {
   const [, setLocation] = useLocation();
   const { wizardData, setJourneyData } = useAppContext();
 
-  const [msgIndex, setMsgIndex] = useState(0);
-  const [visible, setVisible] = useState(true);
+  const [visibleCount, setVisibleCount] = useState(1);
+  const [minTimeDone, setMinTimeDone] = useState(false);
   const [apiDone, setApiDone] = useState(false);
   const [apiError, setApiError] = useState<ErrorKind | null>(null);
-  const [minTimeDone, setMinTimeDone] = useState(false);
-  const [isSlow, setIsSlow] = useState(false);
 
   const abortRef = useRef<AbortController | null>(null);
 
@@ -44,47 +39,26 @@ export default function ProcessingPage() {
     }
   }, [apiDone, minTimeDone, setLocation]);
 
-  // Minimum display timer (8 seconds)
+  // Sequential step reveal — each step appears every STEP_INTERVAL_MS
   useEffect(() => {
-    const t = setTimeout(() => setMinTimeDone(true), MIN_DISPLAY_MS);
-    return () => clearTimeout(t);
-  }, []);
-
-  // "Taking longer than expected" notice after SLOW_THRESHOLD_MS
-  useEffect(() => {
-    const t = setTimeout(() => setIsSlow(true), SLOW_THRESHOLD_MS);
-    return () => clearTimeout(t);
-  }, []);
-
-  // Rotate reasoning messages — fade out then swap then fade in
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setVisible(false);
-      setTimeout(() => {
-        setMsgIndex(prev => (prev + 1) % REASONING_MESSAGES.length);
-        setVisible(true);
-      }, 400);
-    }, MSG_INTERVAL_MS);
-    return () => clearInterval(interval);
-  }, []);
-
-  // API call — extracted so Retry can re-fire it
-  const callApi = useCallback(() => {
-    // Cancel any in-flight request
-    if (abortRef.current) {
-      abortRef.current.abort();
+    if (visibleCount >= STATUS_LINES.length) {
+      const t = setTimeout(() => setMinTimeDone(true), STEP_INTERVAL_MS);
+      return () => clearTimeout(t);
     }
+    const t = setTimeout(() => setVisibleCount(v => v + 1), STEP_INTERVAL_MS);
+    return () => clearTimeout(t);
+  }, [visibleCount]);
+
+  // API call
+  const callApi = useCallback(() => {
+    if (abortRef.current) abortRef.current.abort();
     const controller = new AbortController();
     abortRef.current = controller;
 
     setApiError(null);
     setApiDone(false);
-    setIsSlow(false);
 
-    // Set up the fetch timeout
-    const timeoutId = setTimeout(() => {
-      controller.abort();
-    }, FETCH_TIMEOUT_MS);
+    const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
     fetch("/api/generate-journey", {
       method: "POST",
@@ -108,12 +82,9 @@ export default function ProcessingPage() {
       });
   }, [wizardData, setJourneyData]);
 
-  // Fire on mount in parallel with display timers
   useEffect(() => {
     callApi();
-    return () => {
-      abortRef.current?.abort();
-    };
+    return () => { abortRef.current?.abort(); };
   }, [callApi]);
 
   // ── Error state ──────────────────────────────────────────────────────────
@@ -164,6 +135,11 @@ export default function ProcessingPage() {
   }
 
   // ── Processing state ─────────────────────────────────────────────────────
+  const progressPct = Math.min(
+    100,
+    Math.round((visibleCount / STATUS_LINES.length) * 100)
+  );
+
   return (
     <div className="min-h-[100dvh] bg-white flex flex-col items-center justify-center px-6">
 
@@ -173,72 +149,58 @@ export default function ProcessingPage() {
         <span className="text-[#07203F] font-semibold text-[18px]">ASAPIntel</span>
       </div>
 
-      <div className="w-full max-w-[560px] flex flex-col items-center">
+      <div className="w-full max-w-[560px] flex flex-col">
 
-        {/* TOP: heading + sub */}
-        <h2 className="text-[26px] font-semibold text-[#02000D] text-center leading-snug">
+        <h2 className="text-[26px] font-semibold text-[#02000D] text-center leading-snug mb-2">
           Analyzing Your Investment Scenario
         </h2>
-        <p className="text-[15px] text-[#7A6E66] text-center mt-3 max-w-[500px] leading-relaxed">
-          Reasoning through six regulatory frameworks simultaneously — cross-referencing where rules from different bodies interact and conflict. This may take a moment.
+        <p className="text-[15px] text-[#7A6E66] text-center mb-10 max-w-[500px] mx-auto leading-relaxed">
+          Reasoning through six regulatory frameworks simultaneously — cross-referencing where rules from different bodies interact and conflict.
         </p>
 
-        {/* MIDDLE: animated reasoning message */}
-        <div className="mt-10 w-full min-h-[56px] flex items-start gap-3">
-          {/* Pulse dot */}
-          <div className="shrink-0 mt-[3px] relative w-3 h-3">
-            <span className="absolute inset-0 rounded-full bg-[#A65E46] opacity-30 animate-ping" />
-            <span className="absolute inset-0 rounded-full bg-[#A65E46]" />
-          </div>
-
-          <AnimatePresence mode="wait">
-            {visible && (
-              <motion.p
-                key={msgIndex}
+        {/* Sequential status lines */}
+        <div className="space-y-3 w-full">
+          {STATUS_LINES.slice(0, visibleCount).map((line, i) => {
+            const isActive = i === visibleCount - 1;
+            return (
+              <motion.div
+                key={i}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.35, ease: "easeInOut" }}
-                className="text-[16px] text-[#3D3630] leading-relaxed"
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                className="flex items-center gap-3"
               >
-                {REASONING_MESSAGES[msgIndex]}
-              </motion.p>
-            )}
-          </AnimatePresence>
+                {isActive ? (
+                  <div className="relative w-3 h-3 shrink-0">
+                    <span className="absolute inset-0 rounded-full bg-[#A65E46] opacity-30 animate-ping" />
+                    <span className="absolute inset-0 rounded-full bg-[#A65E46]" />
+                  </div>
+                ) : (
+                  <Check size={13} className="text-[#10B981] shrink-0" />
+                )}
+                <p className={`text-[14px] leading-snug ${isActive ? "text-[#02000D] font-medium" : "text-[#7A6E66]"}`}>
+                  {line}
+                </p>
+              </motion.div>
+            );
+          })}
         </div>
 
-        {/* BOTTOM: progress bar */}
+        {/* Progress bar */}
         <div className="mt-10 w-full">
           <div className="w-full bg-[#EBDED4] h-[3px] rounded-full overflow-hidden">
             <motion.div
-              initial={{ width: "0%" }}
-              animate={{ width: "95%" }}
-              transition={{ duration: PROGRESS_DURATION_MS / 1000, ease: "linear" }}
+              animate={{ width: `${progressPct}%` }}
+              transition={{ duration: 0.6, ease: "easeOut" }}
               className="h-full bg-[#A65E46] rounded-full"
             />
           </div>
           <p className="text-[11px] text-[#7A6E66] text-center mt-3">
-            This may take a moment.
+            {visibleCount < STATUS_LINES.length
+              ? "Analyzing — this may take a moment."
+              : "Finalizing your intelligence brief..."}
           </p>
         </div>
-
-        {/* Slow notice — shown after SLOW_THRESHOLD_MS */}
-        <AnimatePresence>
-          {isSlow && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.4 }}
-              className="mt-6 flex items-start gap-2 text-[13px] text-[#7A6E66] bg-[#FAF5F2] border border-[#EBDED4] rounded-lg px-4 py-3 max-w-[460px]"
-            >
-              <Clock size={15} className="shrink-0 mt-[1px] text-[#A65E46]" />
-              <span>
-                ASAPIntel is working through a complex scenario — this can take up to 2 minutes for detailed analyses. Hang tight.
-              </span>
-            </motion.div>
-          )}
-        </AnimatePresence>
 
       </div>
     </div>

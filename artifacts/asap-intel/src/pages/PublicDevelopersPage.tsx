@@ -114,8 +114,8 @@ export default function PublicDevelopersPage() {
               body="Generate filing obligation timelines (FC-GPR, FLA, PAS-3) for any investment structure, ordered by deadline."
             />
             <ValueCard
-              title="Portfolio Monitoring"
-              body="Track compliance status across an entire India investment portfolio with a single authenticated request."
+              title="Compliance Calendar"
+              body="Pull structured filing obligation timelines for any analysis — FC-GPR, FLA, PAS-3 — ordered by deadline date and enriched with FEMA references."
             />
           </div>
         </div>
@@ -177,6 +177,19 @@ export default function PublicDevelopersPage() {
                   { label: "FC-GPR Filing", dayOffset: 30, description: "File Form FC-GPR on RBI FIRMS portal", status: "urgent" },
                   { label: "PAS-3 Filing", dayOffset: 30, description: "Return of allotment to MCA", status: "upcoming" },
                   { label: "FLA Annual Return", dayOffset: 365, description: "File on RBI FLAIR portal by 15 July", status: "upcoming" }
+                ]
+              }}
+            />
+
+            <EndpointCard
+              method="GET"
+              path="/v1/calendar"
+              description="Get upcoming compliance deadlines across all journeys"
+              responseSample={{
+                deadlines: [
+                  { journeyId: "j_abc123", label: "FC-GPR Filing", dueDate: "2026-06-30", daysDue: 22, urgency: "urgent", femaRef: "Reg. 4, FEMA NDI Rules 2019" },
+                  { journeyId: "j_abc123", label: "PAS-3 Return of Allotment", dueDate: "2026-06-30", daysDue: 22, urgency: "urgent", femaRef: "Section 42, Companies Act 2013" },
+                  { journeyId: "j_abc123", label: "FLA Annual Return", dueDate: "2026-07-15", daysDue: 37, urgency: "upcoming", femaRef: "A.P. (DIR Series) Circular No. 145" }
                 ]
               }}
             />

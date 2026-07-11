@@ -49,7 +49,6 @@ export default function DashboardPage() {
         <nav className="flex-1 px-4 space-y-1">
           <NavItem icon={LayoutDashboard} text="Overview" active />
           <NavItem icon={FileText} text="My Journeys" />
-          <NavItem icon={CalendarDays} text="Compliance Calendar" />
           <NavItem icon={Bell} text="Regulatory Alerts" />
           <NavItem icon={Scale} text="Verified Law Partners" />
           {subscription === "all_access" && (
@@ -92,9 +91,9 @@ export default function DashboardPage() {
         {/* Stats Row */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard value="2" label="Analyses This Month" sub="Latest: 4 hours ago" accentColor="#A65E46" />
-          <StatCard value="3" label="Upcoming Filing Deadlines" sub="Next: FC-GPR in 22 days" accentColor="#EF4444" />
+          <StatCard value="3" label="Filing Obligations from Your Analyses" sub="Next: FC-GPR in 22 days" accentColor="#EF4444" />
           <StatCard value="1" label="Regulatory Updates" sub="Press Note 2 (2026) issued" accentColor="#10B981" />
-          <StatCard value="2" label="Active Investments Tracked" sub="India portfolio" accentColor="#07203F" />
+          <StatCard value="2" label="Analyses Completed" sub="India portfolio" accentColor="#07203F" />
         </div>
 
         {/* Recent FDI Analyses */}

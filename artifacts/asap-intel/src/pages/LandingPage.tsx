@@ -99,7 +99,7 @@ export default function LandingPage() {
           <div className="max-w-[1000px] mx-auto text-center">
             <h4 className="text-[11px] uppercase tracking-[0.1em] text-[#7A6E66] font-semibold mb-3">HOW IT WORKS</h4>
             <h2 className="text-[#02000D] mb-4">Four steps to complete FDI clarity.</h2>
-            <p className="text-[17px] text-[#7A6E66]">No law firm. No waiting weeks. Just structured regulatory intelligence.</p>
+            <p className="text-[17px] text-[#7A6E66]">Know your position before the first call.</p>
 
             <div className="mt-16 relative">
               <div className="hidden md:block absolute top-[32px] left-0 w-full h-px bg-[#D9AA90] -z-10"></div>

@@ -15,6 +15,7 @@ import DashboardPage from "@/pages/DashboardPage";
 import DeveloperPage from "@/pages/DeveloperPage";
 import PublicDevelopersPage from "@/pages/PublicDevelopersPage";
 import JourneyPage from "@/pages/JourneyPage";
+import AdvisoryFirmsPage from "@/pages/AdvisoryFirmsPage";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -33,6 +34,7 @@ function Router() {
       <Route path="/dashboard" component={DashboardPage} />
       <Route path="/dashboard/developer" component={DeveloperPage} />
       <Route path="/developers" component={PublicDevelopersPage} />
+      <Route path="/advisory-firms" component={AdvisoryFirmsPage} />
       <Route component={NotFound} />
     </Switch>
   );

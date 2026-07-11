@@ -98,9 +98,8 @@ export function Navbar() {
 
         <div className="hidden md:flex items-center gap-8">
           <a href="/#how-it-works" className="text-white text-[14px] opacity-85 hover:opacity-100 transition-opacity" data-testid="nav-how-it-works">How It Works</a>
-          <a href="#" className="text-white text-[14px] opacity-85 hover:opacity-100 transition-opacity" data-testid="nav-for-advisory-firms">For Advisory Firms</a>
+          <Link href="/advisory-firms" className="text-white text-[14px] opacity-85 hover:opacity-100 transition-opacity" data-testid="nav-for-advisory-firms">For Advisory Firms</Link>
           <Link href="/pricing" className="text-white text-[14px] opacity-85 hover:opacity-100 transition-opacity" data-testid="nav-pricing">Pricing</Link>
-          <Link href="/developers" className="text-white text-[14px] opacity-85 hover:opacity-100 transition-opacity" data-testid="nav-api">API</Link>
         </div>
 
         <div className="flex items-center gap-3">

@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import {
   Shield, Scale, AlertTriangle, ChevronDown, ChevronRight,
   CheckCircle, Clock, Loader2, FileText, Building2,
-  ShieldAlert, Gavel, Send, MessageSquare,
+  ShieldAlert, Gavel, Send, MessageSquare, Lock,
 } from "lucide-react";
 import { useAppContext, type JourneyData, type JourneyTimeline } from "../context/AppContext";
 
@@ -432,7 +432,7 @@ function AiPanel({ journeyData }: { journeyData: JourneyData }) {
 const ALL_REGULATORS = ["DPIIT", "RBI", "SEBI", "CCI", "FIPB", "MHA", "ED"];
 
 export default function JourneyPage() {
-  const { journeyData } = useAppContext();
+  const { journeyData, subscription } = useAppContext();
   const [activePhase] = useState("phase1");
 
   // ── Loading state ──────────────────────────────────────────────────────────
@@ -584,6 +584,27 @@ export default function JourneyPage() {
 
               </div>
             </section>
+
+            {subscription === 'free' && (
+              <div className="bg-white border-2 border-[#A65E46] rounded-xl p-8 text-center">
+                <div className="w-12 h-12 bg-[#A65E46]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Lock size={20} className="text-[#A65E46]" />
+                </div>
+                <h3 className="text-[20px] font-semibold text-[#02000D] mb-2">Your Free Analysis Includes Phase 1 Only</h3>
+                <p className="text-[15px] text-[#7A6E66] max-w-[420px] mx-auto mb-6 leading-relaxed">
+                  Unlock structuring requirements, compliance timeline, and next steps by upgrading to a paid plan.
+                </p>
+                <a
+                  href="/pricing"
+                  className="inline-flex items-center gap-2 bg-[#A65E46] text-white text-[15px] font-semibold px-7 py-3 rounded-[10px] hover:bg-[#8B4F3B] transition-colors"
+                >
+                  $199/mo — Upgrade to Dashboard &rarr;
+                </a>
+                <p className="text-[13px] text-[#7A6E66] mt-4">Full AI Q&amp;A panel included on all paid plans.</p>
+              </div>
+            )}
+
+            <div className={subscription === 'free' ? 'blur-sm pointer-events-none select-none opacity-60' : ''}>
 
             {/* ── PHASE 2 ─────────────────────────────────────────────── */}
             <section>
@@ -783,18 +804,22 @@ export default function JourneyPage() {
                 <PartnerCard name="Varma & Co. Regulatory Counsel" city="New Delhi" tags="DPIIT Approvals, PN3 Clearances" response="Responds in 6 hours" />
               </div>
               <p className="text-white/40 text-[12px] text-center mt-7">
-                Our referral fee is charged to the law partner, not to you. ASAPIntel does not provide legal advice.
+                ASAPIntel does not provide legal advice.
               </p>
             </div>
+
+            </div>{/* end paywall blur wrapper */}
 
             <div className="h-12" />
           </div>
         </div>
 
         {/* RIGHT: AI Q&A panel */}
-        <div className="contents">
-          <AiPanel journeyData={journeyData} />
-        </div>
+        {subscription !== 'free' && (
+          <div className="contents">
+            <AiPanel journeyData={journeyData} />
+          </div>
+        )}
 
       </div>
     </div>
