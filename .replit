@@ -26,4 +26,3 @@ externalPort = 80
 [userenv]
 
 [userenv.shared]
-ANTHROPIC_API_KEY = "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"
